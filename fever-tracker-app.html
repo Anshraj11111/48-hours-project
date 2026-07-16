@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fever Tracker</title>
+  <style>
+    :root {
+      --bg: #fbf8ff;
+      --surface: #ffffff;
+      --text: #17203a;
+      --muted: #525f7f;
+      --pink: #ff80b3;
+      --purple: #7f6dff;
+      --blue: #4ea8ff;
+      --green: #47d6a6;
+      --yellow: #ffd25e;
+      --shadow: 0 20px 45px rgba(23, 32, 51, 0.12);
+      --radius: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+      background: radial-gradient(circle at top left, rgba(255, 204, 229, 0.35), transparent 20%),
+                  radial-gradient(circle at bottom right, rgba(79, 164, 255, 0.22), transparent 18%),
+                  linear-gradient(180deg, #fdfbff 0%, #f8f5ff 100%);
+      color: var(--text);
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      gap: 18px;
+      min-height: 100vh;
+    }
+
+    .hero {
+      display: grid;
+      gap: 18px;
+      padding: 20px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.9);
+      box-shadow: var(--shadow);
+      border: 3px solid rgba(23, 32, 51, 0.08);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .hero-title {
+      max-width: 52rem;
+    }
+
+    .hero-title h1 {
+      margin: 0;
+      font-size: clamp(2.1rem, 5vw, 3rem);
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+    }
+
+    .hero-title p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255, 208, 112, 0.22), rgba(255, 231, 176, 0.86));
+      border: 2px solid rgba(255, 211, 96, 0.42);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .hero-badge span {
+      display: inline-flex;
+      width: 44px;
+      height: 44px;
+      justify-content: center;
+      align-items: center;
+      border-radius: 16px;
+      background: #ffe5b4;
+      color: #a05406;
+      font-size: 1.25rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border-radius: 24px;
+      padding: 18px;
+      background: var(--surface);
+      border: 3px solid rgba(23, 32, 51, 0.08);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card {
+      display: grid;
+      gap: 14px;
+    }
+
+    .stat-card strong {
+      font-size: clamp(1.65rem, 3vw, 2.3rem);
+      display: block;
+      line-height: 1;
+    }
+
+    .stat-card span {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .alert-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #ffe6f4, #fff7ff);
+      border: 1px solid rgba(255, 128, 179, 0.3);
+      color: #9b3b6b;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    .panel {
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.92);
+      border: 3px solid rgba(23, 32, 51, 0.08);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: clamp(1.45rem, 3vw, 1.9rem);
+    }
+
+    .graph-area {
+      min-height: 340px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .graph-card {
+      position: relative;
+      min-height: 260px;
+      border-radius: 24px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(126, 86, 255, 0.14), rgba(255,255,255,0.9));
+      padding: 16px;
+    }
+
+    .graph-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.5), transparent 35%),
+                  radial-gradient(circle at bottom right, rgba(79, 164, 255, 0.15), transparent 28%);
+      pointer-events: none;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .reading-form label {
+      display: grid;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .reading-form input,
+    .reading-form textarea,
+    .reading-form select {
+      width: 100%;
+      min-height: 56px;
+      border-radius: 18px;
+      border: 2px solid rgba(23, 32, 51, 0.12);
+      background: #fbfbff;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .reading-form textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .reading-form input:focus,
+    .reading-form textarea:focus,
+    .reading-form select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(78, 168, 255, 0.15);
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .button-row button {
+      min-height: 58px;
+      border-radius: 18px;
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--surface);
+      box-shadow: 0 16px 30px rgba(32, 43, 88, 0.12);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+    }
+
+    .secondary-btn {
+      background: linear-gradient(135deg, var(--blue), var(--green));
+    }
+
+    .small-btn {
+      background: #fff;
+      color: var(--text);
+      border: 2px solid rgba(23, 32, 51, 0.1);
+      box-shadow: 0 12px 24px rgba(23, 32, 51, 0.08);
+    }
+
+    .reading-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .reading-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 22px;
+      background: #fff;
+      border: 2px solid rgba(23, 32, 51, 0.08);
+      box-shadow: 0 14px 30px rgba(23, 32, 51, 0.06);
+    }
+
+    .reading-item strong {
+      font-size: 1.3rem;
+      line-height: 1;
+      display: block;
+    }
+
+    .reading-meta {
+      display: grid;
+      gap: 6px;
+    }
+
+    .reading-meta span {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--yellow), #fff2cc);
+      color: #aa6f00;
+      border: 2px solid rgba(255, 187, 51, 0.3);
+      font-size: 1rem;
+    }
+
+    .action-btn {
+      min-width: 46px;
+      min-height: 46px;
+      border-radius: 16px;
+      background: rgba(81, 111, 255, 0.1);
+      color: var(--purple);
+      border: 2px solid rgba(81, 111, 255, 0.18);
+      display: grid;
+      place-items: center;
+    }
+
+    .action-btn.delete {
+      background: rgba(255, 80, 120, 0.12);
+      color: #c83f68;
+      border-color: rgba(255, 80, 120, 0.2);
+    }
+
+    .reading-empty {
+      text-align: center;
+      padding: 26px 16px;
+      border-radius: 22px;
+      border: 2px dashed rgba(23, 32, 51, 0.12);
+      color: var(--muted);
+      background: rgba(255,255,255,0.7);
+    }
+
+    .hint {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .hero-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .button-row {
+        grid-template-columns: 1fr;
+      }
+
+      .reading-item {
+        grid-template-columns: 1fr auto;
+      }
+
+      .reading-item .reading-meta {
+        order: 2;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero" aria-label="Fever tracker introduction">
+      <div class="hero-top">
+        <div class="hero-title">
+          <h1>Fever Tracker</h1>
+          <p>Quickly record temperature readings with time stamps, follow fever trends, and stay healthy with a colorful tracker for class 7–10 students.</p>
+        </div>
+        <div class="hero-badge">
+          <span>🏥</span>
+          <div>Best for Class 7–10</div>
+        </div>
+      </div>
+      <div class="stats">
+        <article class="card stat-card">
+          <strong id="latestTemp">--°C</strong>
+          <span>Latest temperature</span>
+        </article>
+        <article class="card stat-card">
+          <strong id="highestTemp">--°C</strong>
+          <span>Highest reading</span>
+        </article>
+        <article class="card stat-card">
+          <strong id="feverCount">0</strong>
+          <span>Fever readings</span>
+        </article>
+        <article class="card stat-card">
+          <strong id="readingCount">0</strong>
+          <span>Total entries</span>
+        </article>
+      </div>
+      <div class="alert-strip" id="healthTip">Tap the big button to save a reading. Your data stays on this device.</div>
+    </section>
+
+    <section class="workspace">
+      <section class="panel graph-area" aria-label="Temperature chart" tabindex="0">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <h2>Temperature graph</h2>
+            <p class="hint">See how your temperature changes over time.</p>
+          </div>
+          <button class="small-btn" id="resetGraph" type="button">Refresh</button>
+        </div>
+        <div class="graph-card">
+          <canvas id="feverChart" width="800" height="360" aria-label="Temperature line chart"></canvas>
+        </div>
+      </section>
+
+      <aside class="panel reading-form" aria-label="Add temperature reading">
+        <h2>Add a reading</h2>
+        <form id="trackForm">
+          <label>
+            Temperature (°C)
+            <input id="tempValue" type="number" step="0.1" min="34" max="43" placeholder="37.5" required>
+          </label>
+          <label>
+            Time
+            <input id="tempTime" type="time" required>
+          </label>
+          <label>
+            Note (optional)
+            <textarea id="tempNote" placeholder="e.g. after rest or medicine"></textarea>
+          </label>
+          <div class="button-row">
+            <button class="primary-btn" type="submit">Save reading</button>
+            <button class="secondary-btn" type="button" id="clearAllBtn">Clear all</button>
+          </div>
+          <p class="hint">All readings are saved in this browser and work offline after the page loads.</p>
+        </form>
+        <div class="reading-list" id="readingList"></div>
+      </aside>
+    </section>
+  </main>
+
+  <template id="emptyState">
+    <div class="reading-empty">
+      <strong>No readings yet</strong>
+      <p>Add your first temperature reading to see the chart and summary.</p>
+    </div>
+  </template>
+
+  <script>
+    const storageKey = 'feverTracker.readings';
+    const state = {
+      readings: loadReadings(),
+      lastSaved: ''
+    };
+
+    const latestTemp = document.getElementById('latestTemp');
+    const highestTemp = document.getElementById('highestTemp');
+    const feverCount = document.getElementById('feverCount');
+    const readingCount = document.getElementById('readingCount');
+    const healthTip = document.getElementById('healthTip');
+    const readingList = document.getElementById('readingList');
+    const tempValue = document.getElementById('tempValue');
+    const tempTime = document.getElementById('tempTime');
+    const tempNote = document.getElementById('tempNote');
+    const trackForm = document.getElementById('trackForm');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const resetGraph = document.getElementById('resetGraph');
+    const chartCanvas = document.getElementById('feverChart');
+    const chartCtx = chartCanvas.getContext('2d');
+    const emptyState = document.getElementById('emptyState').content;
+
+    init();
+
+    function init() {
+      setDefaultTime();
+      renderAll();
+      trackForm.addEventListener('submit', handleSave);
+      clearAllBtn.addEventListener('click', handleClearAll);
+      resetGraph.addEventListener('click', drawChart);
+      window.addEventListener('resize', () => requestAnimationFrame(drawChart));
+    }
+
+    function handleSave(event) {
+      event.preventDefault();
+      const temp = parseFloat(tempValue.value);
+      const time = tempTime.value;
+      if (!time || Number.isNaN(temp)) return;
+
+      const timestamp = buildTimestamp(time);
+      state.readings.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        temp,
+        time,
+        timestamp,
+        note: tempNote.value.trim()
+      });
+
+      state.readings.sort((a, b) => a.timestamp - b.timestamp);
+      saveReadings();
+      renderAll();
+      trackForm.reset();
+      setDefaultTime();
+      healthTip.textContent = `Saved ${temp.toFixed(1)}°C at ${formatTime(time)}.`;
+      if (temp >= 37.5) {
+        healthTip.textContent += ' Keep an eye on fever and drink water!';
+      }
+    }
+
+    function handleClearAll() {
+      if (!state.readings.length) {
+        healthTip.textContent = 'No readings to clear yet.';
+        return;
+      }
+      if (!confirm('Clear all stored readings?')) return;
+      state.readings = [];
+      saveReadings();
+      renderAll();
+      healthTip.textContent = 'All readings removed. Add a new one to start again.';
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderList();
+      drawChart();
+    }
+
+    function renderSummary() {
+      readingCount.textContent = state.readings.length;
+      if (!state.readings.length) {
+        latestTemp.textContent = '--°C';
+        highestTemp.textContent = '--°C';
+        feverCount.textContent = '0';
+        return;
+      }
+      const latest = state.readings[state.readings.length - 1];
+      const highest = Math.max(...state.readings.map(r => r.temp));
+      const fever = state.readings.filter(r => r.temp >= 37.5).length;
+      latestTemp.textContent = `${latest.temp.toFixed(1)}°C`;
+      highestTemp.textContent = `${highest.toFixed(1)}°C`;
+      feverCount.textContent = fever;
+    }
+
+    function renderList() {
+      readingList.innerHTML = '';
+      if (!state.readings.length) {
+        readingList.appendChild(emptyState.cloneNode(true));
+        return;
+      }
+
+      state.readings.slice().reverse().forEach(reading => {
+        const card = document.createElement('article');
+        card.className = 'reading-item';
+        card.innerHTML = `
+          <div class="pill">${reading.temp.toFixed(1)}°</div>
+          <div class="reading-meta">
+            <strong>${formatTime(reading.time)}</strong>
+            <span>${reading.note ? escapeText(reading.note) + ' · ' : ''}${new Date(reading.timestamp).toLocaleDateString()} </span>
+          </div>
+          <button class="action-btn delete" type="button" aria-label="Delete reading" data-delete="${reading.id}">🗑️</button>
+        `;
+        readingList.appendChild(card);
+      });
+
+      readingList.querySelectorAll('[data-delete]').forEach(button => {
+        button.addEventListener('click', () => {
+          const id = button.dataset.delete;
+          state.readings = state.readings.filter(item => item.id !== id);
+          saveReadings();
+          renderAll();
+          healthTip.textContent = 'Reading deleted.';
+        });
+      });
+    }
+
+    function drawChart() {
+      const width = chartCanvas.clientWidth * devicePixelRatio;
+      const height = chartCanvas.clientHeight * devicePixelRatio;
+      chartCanvas.width = width;
+      chartCanvas.height = height;
+      chartCtx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      chartCtx.clearRect(0, 0, chartCanvas.clientWidth, chartCanvas.clientHeight);
+
+      const w = chartCanvas.clientWidth;
+      const h = chartCanvas.clientHeight;
+      const padding = 42;
+      const readings = state.readings.slice(-12);
+      if (!readings.length) {
+        chartCtx.fillStyle = 'rgba(23, 32, 51, 0.15)';
+        chartCtx.font = '600 18px Inter, Arial';
+        chartCtx.textAlign = 'center';
+        chartCtx.fillText('No graph data yet', w / 2, h / 2 - 10);
+        chartCtx.font = '500 14px Inter, Arial';
+        chartCtx.fillText('Add a temperature reading to see the chart.', w / 2, h / 2 + 18);
+        return;
+      }
+
+      const temps = readings.map(item => item.temp);
+      const minTemp = Math.min(...temps, 35);
+      const maxTemp = Math.max(...temps, 40);
+      const yRange = Math.max(1.8, maxTemp - minTemp);
+      const xStep = (w - padding * 2) / (readings.length - 1 || 1);
+
+      chartCtx.strokeStyle = 'rgba(126, 86, 255, 0.95)';
+      chartCtx.lineWidth = 3;
+      chartCtx.lineCap = 'round';
+
+      const points = readings.map((item, index) => {
+        const x = padding + xStep * index;
+        const y = padding + ((maxTemp - item.temp) / yRange) * (h - padding * 2);
+        return { x, y, item };
+      });
+
+      chartCtx.beginPath();
+      points.forEach((point, index) => {
+        if (index === 0) chartCtx.moveTo(point.x, point.y); else chartCtx.lineTo(point.x, point.y);
+      });
+      chartCtx.stroke();
+
+      chartCtx.lineTo(points[points.length - 1].x, h - padding);
+      chartCtx.lineTo(points[0].x, h - padding);
+      chartCtx.closePath();
+      chartCtx.fillStyle = 'rgba(126, 86, 255, 0.16)';
+      chartCtx.fill();
+
+      chartCtx.strokeStyle = 'rgba(255, 128, 179, 0.9)';
+      chartCtx.lineWidth = 2;
+      chartCtx.beginPath();
+      points.forEach((point, index) => {
+        if (index === 0) chartCtx.moveTo(point.x, point.y); else chartCtx.lineTo(point.x, point.y);
+      });
+      chartCtx.stroke();
+
+      points.forEach(point => {
+        chartCtx.beginPath();
+        chartCtx.arc(point.x, point.y, 6, 0, Math.PI * 2);
+        chartCtx.fillStyle = 'white';
+        chartCtx.fill();
+        chartCtx.strokeStyle = 'rgba(126, 86, 255, 0.95)';
+        chartCtx.lineWidth = 3;
+        chartCtx.stroke();
+      });
+
+      chartCtx.fillStyle = varColor('#4ea8ff');
+      chartCtx.font = '600 12px Inter, Arial';
+      chartCtx.textAlign = 'center';
+      points.forEach(point => {
+        chartCtx.fillText(`${point.item.temp.toFixed(1)}°`, point.x, point.y - 14);
+      });
+
+      chartCtx.strokeStyle = 'rgba(23, 32, 51, 0.12)';
+      chartCtx.lineWidth = 1;
+      for (let i = 0; i < 5; i += 1) {
+        const y = padding + ((h - padding * 2) / 4) * i;
+        chartCtx.beginPath();
+        chartCtx.moveTo(padding, y);
+        chartCtx.lineTo(w - padding, y);
+        chartCtx.stroke();
+      }
+
+      chartCtx.fillStyle = varColor('#5e6b82');
+      chartCtx.textAlign = 'right';
+      chartCtx.font = '500 12px Inter, Arial';
+      for (let i = 0; i < 5; i += 1) {
+        const tempMark = maxTemp - (yRange / 4) * i;
+        const y = padding + ((h - padding * 2) / 4) * i;
+        chartCtx.fillText(`${tempMark.toFixed(1)}°`, w - 8, y + 4);
+      }
+
+      chartCtx.textAlign = 'left';
+      chartCtx.fillText('Time', padding, h - 12);
+      chartCtx.textAlign = 'right';
+      chartCtx.fillText(readings[0].time, padding, h - 12);
+      chartCtx.textAlign = 'left';
+      chartCtx.fillText(readings[readings.length - 1].time, w - padding, h - 12);
+    }
+
+    function buildTimestamp(time) {
+      const [hours, minutes] = time.split(':').map(Number);
+      const now = new Date();
+      const timestamp = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0, 0);
+      return timestamp.getTime();
+    }
+
+    function formatTime(time) {
+      const [hours, minutes] = time.split(':').map(Number);
+      const date = new Date();
+      date.setHours(hours, minutes, 0, 0);
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function setDefaultTime() {
+      const now = new Date();
+      tempTime.value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function saveReadings() {
+      localStorage.setItem(storageKey, JSON.stringify(state.readings));
+    }
+
+    function loadReadings() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function escapeText(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function varColor(fallback) {
+      return fallback;
+    }
+  </script>
+</body>
+</html>

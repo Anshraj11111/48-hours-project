@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>First Aid Guide for Students</title>
+  <style>
+    :root {
+      --ink: #14213d;
+      --soft-ink: #42526e;
+      --paper: #ffffff;
+      --cream: #fff8e8;
+      --aqua: #00c2b8;
+      --navy: #14213d;
+      --coral: #ff5a6e;
+      --gold: #ffc857;
+      --leaf: #62d26f;
+      --sky: #4dabf7;
+      --violet: #7c5cff;
+      --line: rgba(20, 33, 61, 0.14);
+      --shadow: 0 22px 60px rgba(20, 33, 61, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(140deg, rgba(0, 194, 184, 0.22), transparent 28rem),
+        linear-gradient(320deg, rgba(255, 200, 87, 0.34), transparent 28rem),
+        linear-gradient(180deg, #f7fbff 0%, #fff8e8 100%);
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    svg {
+      width: 25px;
+      height: 25px;
+      stroke: currentColor;
+      stroke-width: 2.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .app {
+      min-height: 100vh;
+      min-height: 100dvh;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 16px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 210px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      border-radius: 30px;
+      background:
+        linear-gradient(135deg, rgba(20, 33, 61, 0.96), rgba(0, 194, 184, 0.88)),
+        var(--navy);
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: rgba(255, 200, 87, 0.3);
+    }
+
+    .brand {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      border-radius: 24px;
+      background: var(--gold);
+      color: var(--navy);
+      box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.16);
+      flex: 0 0 auto;
+    }
+
+    .brand-mark svg {
+      width: 36px;
+      height: 36px;
+      stroke-width: 3;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.75rem, 6vw, 3rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      max-width: 42rem;
+      margin-top: 8px;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: clamp(1rem, 3vw, 1.15rem);
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .hero-badge {
+      position: relative;
+      z-index: 1;
+      width: 148px;
+      height: 148px;
+      display: grid;
+      place-items: center;
+      border-radius: 38px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 3px solid rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(8px);
+      text-align: center;
+      font-weight: 900;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    }
+
+    .hero-badge strong {
+      display: block;
+      font-size: 2.3rem;
+      line-height: 1;
+      color: var(--gold);
+    }
+
+    .hero-badge span {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.98rem;
+      color: #fff;
+    }
+
+    .search-panel {
+      margin-top: -36px;
+      position: relative;
+      z-index: 2;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 3px solid rgba(20, 33, 61, 0.12);
+      box-shadow: 0 18px 42px rgba(20, 33, 61, 0.14);
+      backdrop-filter: blur(10px);
+    }
+
+    .search-box {
+      min-height: 66px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 0 14px;
+      border-radius: 20px;
+      border: 3px solid var(--line);
+      background: var(--paper);
+    }
+
+    .search-box svg {
+      color: var(--aqua);
+    }
+
+    .search-box input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      font-size: clamp(1.05rem, 4vw, 1.28rem);
+      font-weight: 900;
+      background: transparent;
+    }
+
+    .primary-btn,
+    .ghost-btn,
+    .chip {
+      min-height: 58px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border-radius: 18px;
+      border: 3px solid var(--navy);
+      color: var(--navy);
+      font-size: 1.05rem;
+      font-weight: 900;
+      box-shadow: 6px 6px 0 rgba(20, 33, 61, 0.12);
+    }
+
+    .primary-btn {
+      padding: 0 18px;
+      background: var(--gold);
+    }
+
+    .ghost-btn {
+      padding: 0 14px;
+      background: var(--paper);
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.78fr) minmax(0, 1.22fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      border-radius: 26px;
+      border: 3px solid rgba(20, 33, 61, 0.13);
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 16px 40px rgba(20, 33, 61, 0.12);
+      backdrop-filter: blur(8px);
+    }
+
+    .quick-panel {
+      padding: 16px;
+    }
+
+    .quick-panel h2,
+    .guide-panel h2 {
+      margin-bottom: 12px;
+      font-size: clamp(1.25rem, 4vw, 1.7rem);
+      line-height: 1.1;
+    }
+
+    .chips {
+      display: grid;
+      gap: 10px;
+    }
+
+    .chip {
+      width: 100%;
+      min-height: 62px;
+      justify-content: flex-start;
+      padding: 10px 12px;
+      background: var(--paper);
+      box-shadow: 5px 5px 0 rgba(20, 33, 61, 0.09);
+      text-align: left;
+    }
+
+    .chip .dot {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      color: #fff;
+      flex: 0 0 auto;
+    }
+
+    .chip.active {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .emergency-card {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 22px;
+      border: 3px solid var(--navy);
+      background: #ffe8ec;
+      box-shadow: 6px 6px 0 rgba(20, 33, 61, 0.1);
+    }
+
+    .emergency-card h3 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 8px;
+      color: #9d1027;
+      font-size: 1.15rem;
+    }
+
+    .emergency-card p {
+      color: #5c2430;
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .guide-panel {
+      min-height: 520px;
+      padding: 16px;
+    }
+
+    .guide-card {
+      overflow: hidden;
+      border-radius: 26px;
+      border: 3px solid var(--navy);
+      background: var(--paper);
+      box-shadow: 10px 10px 0 rgba(20, 33, 61, 0.1);
+    }
+
+    .guide-top {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+      background: linear-gradient(135deg, rgba(0, 194, 184, 0.14), rgba(255, 200, 87, 0.2));
+      border-bottom: 3px solid var(--line);
+    }
+
+    .guide-icon {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      border-radius: 23px;
+      border: 3px solid var(--navy);
+      color: #fff;
+      box-shadow: 6px 6px 0 rgba(20, 33, 61, 0.1);
+    }
+
+    .guide-top h3 {
+      font-size: clamp(1.45rem, 5vw, 2.15rem);
+      line-height: 1;
+      margin-bottom: 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .guide-top p {
+      color: var(--soft-ink);
+      font-size: 1.02rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .steps {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      padding: 13px;
+      border-radius: 20px;
+      background: #f7fbff;
+      border: 2px solid rgba(20, 33, 61, 0.1);
+    }
+
+    .num {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 1.08rem;
+    }
+
+    .step span {
+      display: block;
+      color: var(--soft-ink);
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .warning {
+      margin: 0 16px 16px;
+      padding: 14px;
+      border-radius: 20px;
+      border: 3px solid #9d1027;
+      background: #fff0f3;
+      color: #5c2430;
+      font-size: 1rem;
+      font-weight: 900;
+      line-height: 1.4;
+    }
+
+    .warning strong {
+      color: #9d1027;
+    }
+
+    .empty {
+      min-height: 420px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 26px;
+      border-radius: 26px;
+      border: 3px dashed rgba(20, 33, 61, 0.28);
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .empty-icon {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      border-radius: 28px;
+      border: 3px solid var(--navy);
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .empty strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: clamp(1.45rem, 5vw, 2.05rem);
+    }
+
+    .empty span {
+      display: block;
+      max-width: 34rem;
+      color: var(--soft-ink);
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.38;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        padding: 14px;
+      }
+
+      .content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-badge {
+        width: 100%;
+        height: auto;
+        min-height: 78px;
+        border-radius: 24px;
+      }
+
+      .hero-badge strong,
+      .hero-badge span {
+        display: inline;
+      }
+
+      .search-panel {
+        grid-template-columns: 1fr;
+        margin-top: -28px;
+      }
+
+      .guide-top {
+        grid-template-columns: 1fr;
+      }
+
+      .guide-icon {
+        width: 62px;
+        height: 62px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3v18"></path>
+            <path d="M3 12h18"></path>
+            <path d="M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>First Aid Guide</h1>
+          <p>Search a symptom or small injury and get simple first-aid steps. Best for Class 6-8 students.</p>
+        </div>
+      </div>
+      <div class="hero-badge" aria-label="Built-in topics">
+        <div>
+          <strong id="topicCount">12</strong>
+          <span>guides</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="search-panel" aria-label="Search first aid guide">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input id="searchInput" type="search" placeholder="Search: cut, burn, fever, nosebleed..." autocomplete="off">
+      </div>
+      <button class="primary-btn" type="button" id="clearSearch">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+        Clear
+      </button>
+    </section>
+
+    <section class="content">
+      <aside class="panel quick-panel">
+        <h2>Quick Topics</h2>
+        <div class="chips" id="topicChips"></div>
+        <article class="emergency-card">
+          <h3>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10.3 3.2 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.2a2 2 0 0 0-3.4 0Z"></path>
+              <path d="M12 9v4"></path>
+              <path d="M12 17h.01"></path>
+            </svg>
+            Emergency
+          </h3>
+          <p>Call an adult immediately for trouble breathing, heavy bleeding, fainting, chest pain, severe allergy, electric shock, poisoning, or a serious head injury.</p>
+        </article>
+      </aside>
+
+      <section class="panel guide-panel" aria-live="polite">
+        <h2 id="guideHeading">First Aid Steps</h2>
+        <div id="guideArea"></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const guides = [
+      {
+        title: "Small Cut",
+        aliases: "cut scrape scratch bleeding wound",
+        icon: "bandage",
+        color: "#ff5a6e",
+        summary: "For a small cut or scrape on the skin.",
+        steps: [
+          ["Wash hands", "Clean your hands with soap and water before touching the cut."],
+          ["Rinse the cut", "Hold the cut under clean running water to remove dirt."],
+          ["Press gently", "Use clean cloth or tissue and press gently until bleeding slows."],
+          ["Cover it", "Use a clean bandage or plaster. Tell an adult if it is deep."]
+        ],
+        warning: "Get adult help if bleeding does not stop, the cut is deep, or there is glass, metal, or dirt stuck inside."
+      },
+      {
+        title: "Minor Burn",
+        aliases: "burn hot water steam heat fire",
+        icon: "flame",
+        color: "#ff9d42",
+        summary: "For a small burn from heat, hot water, or steam.",
+        steps: [
+          ["Cool the burn", "Hold it under cool running water for 20 minutes if possible."],
+          ["Remove tight items", "Take off rings, watch, or tight clothing near the burn if easy."],
+          ["Cover loosely", "Use a clean cloth or loose dressing. Do not pop blisters."],
+          ["Tell an adult", "Ask an adult to check it and decide if a doctor is needed."]
+        ],
+        warning: "Do not use ice, butter, toothpaste, or oil. Get urgent help for large burns, face burns, or chemical/electric burns."
+      },
+      {
+        title: "Nosebleed",
+        aliases: "nose bleed blood nosebleed",
+        icon: "drop",
+        color: "#7c5cff",
+        summary: "For bleeding from the nose.",
+        steps: [
+          ["Sit upright", "Sit down and lean slightly forward, not backward."],
+          ["Pinch nose", "Pinch the soft part of the nose for 10 minutes."],
+          ["Breathe calmly", "Breathe through the mouth and stay still."],
+          ["Rest", "Do not blow or pick the nose after it stops."]
+        ],
+        warning: "Get adult help if bleeding lasts more than 20 minutes, happens after a head injury, or feels very heavy."
+      },
+      {
+        title: "Fever",
+        aliases: "fever temperature hot chills sick",
+        icon: "thermometer",
+        color: "#00c2b8",
+        summary: "For feeling hot, shivery, or unwell.",
+        steps: [
+          ["Tell an adult", "Let a parent, teacher, or school nurse know."],
+          ["Drink water", "Sip water often to stay hydrated."],
+          ["Rest", "Sit or lie down in a cool, comfortable place."],
+          ["Check temperature", "Use a thermometer if an adult has one."]
+        ],
+        warning: "Get medical help for very high fever, trouble breathing, rash, confusion, stiff neck, or fever after heat exposure."
+      },
+      {
+        title: "Sprain",
+        aliases: "sprain twist ankle wrist pain swelling",
+        icon: "activity",
+        color: "#4dabf7",
+        summary: "For a twisted ankle, wrist, or joint.",
+        steps: [
+          ["Stop moving", "Rest the hurt part and avoid running or jumping."],
+          ["Cool it", "Wrap ice or a cold pack in cloth and use it for short periods."],
+          ["Raise it", "Keep the injured part raised if possible."],
+          ["Ask for help", "Tell an adult if it hurts a lot or swells."]
+        ],
+        warning: "Get adult help quickly if the limb looks bent, you cannot stand, or pain is severe."
+      },
+      {
+        title: "Head Bump",
+        aliases: "head bump hit head headache injury fall",
+        icon: "brain",
+        color: "#ffc857",
+        summary: "For a mild bump on the head.",
+        steps: [
+          ["Sit down", "Stop playing and sit somewhere safe."],
+          ["Tell an adult", "Always tell a teacher, parent, or nurse about a head hit."],
+          ["Cold pack", "Use a wrapped cold pack on the bump for short periods."],
+          ["Watch symptoms", "Notice dizziness, vomiting, sleepiness, or confusion."]
+        ],
+        warning: "Get urgent help for fainting, vomiting, confusion, seizure, bad headache, or a hard hit to the head."
+      },
+      {
+        title: "Choking",
+        aliases: "choke choking food stuck throat cannot breathe",
+        icon: "alert",
+        color: "#ff5a6e",
+        summary: "For someone who cannot breathe, speak, or cough.",
+        steps: [
+          ["Call an adult", "Shout for help immediately."],
+          ["Encourage cough", "If they can cough, tell them to keep coughing."],
+          ["Emergency help", "If they cannot breathe or speak, an adult should call emergency services."],
+          ["Do not poke", "Do not put fingers in their mouth unless you can clearly see and safely remove the object."]
+        ],
+        warning: "Choking can be life-threatening. Get an adult immediately and call emergency services if breathing is blocked."
+      },
+      {
+        title: "Eye Irritation",
+        aliases: "eye dust dirt chemical red eye irritation",
+        icon: "eye",
+        color: "#62d26f",
+        summary: "For dust, dirt, or mild irritation in the eye.",
+        steps: [
+          ["Do not rub", "Rubbing can scratch the eye."],
+          ["Blink", "Blink several times to help tears wash it out."],
+          ["Rinse gently", "Ask an adult to help rinse with clean water."],
+          ["Rest the eye", "Keep hands away and tell an adult if pain continues."]
+        ],
+        warning: "Get urgent help for chemicals, sharp objects, vision changes, or strong pain."
+      },
+      {
+        title: "Insect Sting",
+        aliases: "sting bite insect bee wasp ant swelling",
+        icon: "spark",
+        color: "#7c5cff",
+        summary: "For a small insect bite or sting.",
+        steps: [
+          ["Move away", "Leave the area so you do not get stung again."],
+          ["Wash skin", "Clean the area with soap and water."],
+          ["Cold pack", "Use a wrapped cold pack to reduce swelling."],
+          ["Do not scratch", "Scratching can make it worse."]
+        ],
+        warning: "Get emergency help for trouble breathing, swelling of lips or face, dizziness, or a rash all over the body."
+      },
+      {
+        title: "Stomach Pain",
+        aliases: "stomach pain tummy ache nausea vomit vomiting",
+        icon: "circle",
+        color: "#00c2b8",
+        summary: "For mild tummy pain or feeling sick.",
+        steps: [
+          ["Tell an adult", "Let a parent, teacher, or nurse know."],
+          ["Rest", "Sit quietly and avoid running around."],
+          ["Sip water", "Take small sips of water."],
+          ["Notice changes", "Tell an adult if pain gets worse or vomiting starts."]
+        ],
+        warning: "Get help quickly for severe pain, repeated vomiting, blood, fainting, or pain after an injury."
+      },
+      {
+        title: "Heat Exhaustion",
+        aliases: "heat sun dizzy sweating tired hot dehydration",
+        icon: "sun",
+        color: "#ff9d42",
+        summary: "For feeling weak, dizzy, hot, or sweaty in the sun.",
+        steps: [
+          ["Move to shade", "Go to a cool or shaded place immediately."],
+          ["Sip water", "Drink water slowly."],
+          ["Cool down", "Loosen tight clothing and use a cool wet cloth."],
+          ["Tell an adult", "Ask an adult to stay with you."]
+        ],
+        warning: "Get urgent help for confusion, fainting, very high temperature, or if the person stops sweating and feels very hot."
+      },
+      {
+        title: "Tooth Pain",
+        aliases: "tooth teeth pain dental mouth",
+        icon: "smile",
+        color: "#4dabf7",
+        summary: "For toothache or mouth pain.",
+        steps: [
+          ["Rinse mouth", "Rinse gently with clean warm water."],
+          ["Check food", "Use gentle brushing or floss with adult help if food is stuck."],
+          ["Cold cloth", "Hold a cool cloth outside the cheek."],
+          ["Tell an adult", "A dentist may need to check the tooth."]
+        ],
+        warning: "Get help for swelling, fever, broken tooth, heavy bleeding, or strong pain."
+      }
+    ];
+
+    const icons = {
+      bandage: '<path d="m10.5 20.5 10-10a4 4 0 0 0-5.7-5.7l-10 10a4 4 0 0 0 5.7 5.7Z"></path><path d="m8.5 10.5 5 5"></path>',
+      flame: '<path d="M8.5 14A3.5 3.5 0 0 0 12 21a6 6 0 0 0 6-6c0-4-3-6.5-4-10-2 1-5 4-5.5 9Z"></path>',
+      drop: '<path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11Z"></path>',
+      thermometer: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"></path><path d="M12 9v7"></path>',
+      activity: '<path d="M22 12h-4l-3 8-6-16-3 8H2"></path>',
+      brain: '<path d="M9 3a3 3 0 0 0-3 3 4 4 0 0 0-2 7 4 4 0 0 0 4 6h1"></path><path d="M15 3a3 3 0 0 1 3 3 4 4 0 0 1 2 7 4 4 0 0 1-4 6h-1"></path><path d="M12 4v16"></path>',
+      alert: '<path d="M10.3 3.2 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.2a2 2 0 0 0-3.4 0Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path>',
+      eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle>',
+      spark: '<path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2Z"></path>',
+      circle: '<circle cx="12" cy="12" r="8"></circle><path d="M9 12h6"></path>',
+      sun: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.9 4.9 1.4 1.4"></path><path d="m17.7 17.7 1.4 1.4"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m4.9 19.1 1.4-1.4"></path><path d="m17.7 6.3 1.4-1.4"></path>',
+      smile: '<circle cx="12" cy="12" r="9"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><path d="M9 9h.01"></path><path d="M15 9h.01"></path>'
+    };
+
+    const topicChips = document.querySelector("#topicChips");
+    const guideArea = document.querySelector("#guideArea");
+    const searchInput = document.querySelector("#searchInput");
+    const topicCount = document.querySelector("#topicCount");
+    const guideHeading = document.querySelector("#guideHeading");
+    let selectedTitle = guides[0].title;
+
+    init();
+
+    function init() {
+      topicCount.textContent = guides.length;
+      renderChips(guides);
+      renderGuide(guides[0]);
+
+      searchInput.addEventListener("input", () => {
+        const matches = getMatches(searchInput.value);
+        renderChips(matches);
+        if (matches.length) {
+          selectedTitle = matches[0].title;
+          renderGuide(matches[0]);
+          guideHeading.textContent = matches.length === guides.length ? "First Aid Steps" : `${matches.length} Match${matches.length === 1 ? "" : "es"}`;
+        } else {
+          renderEmpty();
+        }
+      });
+
+      document.querySelector("#clearSearch").addEventListener("click", () => {
+        searchInput.value = "";
+        selectedTitle = guides[0].title;
+        guideHeading.textContent = "First Aid Steps";
+        renderChips(guides);
+        renderGuide(guides[0]);
+        searchInput.focus();
+      });
+    }
+
+    function getMatches(query) {
+      const clean = query.trim().toLowerCase();
+      if (!clean) return guides;
+      return guides.filter(guide => `${guide.title} ${guide.aliases}`.toLowerCase().includes(clean));
+    }
+
+    function renderChips(items) {
+      topicChips.innerHTML = "";
+      const list = items.length ? items : guides;
+      list.forEach(guide => {
+        const button = document.createElement("button");
+        button.className = `chip${guide.title === selectedTitle ? " active" : ""}`;
+        button.type = "button";
+        button.innerHTML = `
+          <span class="dot" style="background:${guide.color};">
+            <svg viewBox="0 0 24 24" aria-hidden="true">${icons[guide.icon]}</svg>
+          </span>
+          <span>${escapeHtml(guide.title)}</span>
+        `;
+        button.addEventListener("click", () => {
+          selectedTitle = guide.title;
+          renderGuide(guide);
+          renderChips(getMatches(searchInput.value));
+        });
+        topicChips.appendChild(button);
+      });
+    }
+
+    function renderGuide(guide) {
+      guideArea.innerHTML = `
+        <article class="guide-card">
+          <div class="guide-top">
+            <div class="guide-icon" style="background:${guide.color};" aria-hidden="true">
+              <svg viewBox="0 0 24 24">${icons[guide.icon]}</svg>
+            </div>
+            <div>
+              <h3>${escapeHtml(guide.title)}</h3>
+              <p>${escapeHtml(guide.summary)}</p>
+            </div>
+          </div>
+          <div class="steps">
+            ${guide.steps.map((step, index) => `
+              <div class="step">
+                <div class="num">${index + 1}</div>
+                <div>
+                  <strong>${escapeHtml(step[0])}</strong>
+                  <span>${escapeHtml(step[1])}</span>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="warning"><strong>Important:</strong> ${escapeHtml(guide.warning)}</div>
+        </article>
+      `;
+    }
+
+    function renderEmpty() {
+      guideHeading.textContent = "No Match Found";
+      guideArea.innerHTML = `
+        <div class="empty">
+          <div>
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+              </svg>
+            </div>
+            <strong>Try another word</strong>
+            <span>Search common words like cut, burn, fever, eye, sprain, nose, heat, tooth, or stomach.</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+  </script>
+</body>
+</html>

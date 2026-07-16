@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pothole Reporter</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #657386;
+      --paper: #ffffff;
+      --road: #2f3542;
+      --asphalt: #424b5a;
+      --amber: #ffbe3d;
+      --orange: #ff7a3d;
+      --sky: #35a7ff;
+      --mint: #39d98a;
+      --red: #ff4f64;
+      --violet: #856dff;
+      --cream: #fff6df;
+      --line: rgba(23, 32, 51, 0.14);
+      --shadow: 0 20px 55px rgba(23, 32, 51, 0.17);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 12%, rgba(255, 190, 61, 0.44), transparent 24rem),
+        radial-gradient(circle at 90% 16%, rgba(53, 167, 255, 0.28), transparent 24rem),
+        radial-gradient(circle at 78% 88%, rgba(57, 217, 138, 0.24), transparent 24rem),
+        linear-gradient(135deg, #f6fbff 0%, #fff6df 52%, #f2fff8 100%);
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    svg {
+      width: 25px;
+      height: 25px;
+      stroke: currentColor;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .app {
+      min-height: 100vh;
+      min-height: 100dvh;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 16px;
+    }
+
+    .hero {
+      min-height: 176px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      padding: 20px;
+      border-radius: 30px;
+      color: #fff;
+      background:
+        linear-gradient(90deg, transparent 0 44%, rgba(255, 190, 61, 0.9) 44% 48%, transparent 48% 52%, rgba(255, 190, 61, 0.9) 52% 56%, transparent 56% 100%),
+        linear-gradient(135deg, var(--road), var(--asphalt));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      top: -80px;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: rgba(53, 167, 255, 0.28);
+    }
+
+    .brand {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 70px;
+      height: 70px;
+      display: grid;
+      place-items: center;
+      border-radius: 24px;
+      background: var(--amber);
+      color: var(--ink);
+      box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.18);
+      flex: 0 0 auto;
+    }
+
+    .brand-mark svg {
+      width: 38px;
+      height: 38px;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.75rem, 6vw, 3.1rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      max-width: 45rem;
+      margin-top: 8px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: clamp(1rem, 3vw, 1.14rem);
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .hero-count {
+      position: relative;
+      z-index: 1;
+      width: 155px;
+      min-height: 126px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 14px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 3px solid rgba(255, 255, 255, 0.36);
+      backdrop-filter: blur(8px);
+      font-weight: 900;
+    }
+
+    .hero-count strong {
+      display: block;
+      color: var(--amber);
+      font-size: 2.7rem;
+      line-height: 1;
+    }
+
+    .hero-count span {
+      display: block;
+      margin-top: 7px;
+      color: #fff;
+      font-size: 0.98rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      min-height: 94px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 22px;
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 8px 8px 0 rgba(23, 32, 51, 0.1);
+    }
+
+    .stat-icon {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      border: 3px solid var(--ink);
+      color: #fff;
+      flex: 0 0 auto;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: clamp(1.18rem, 4vw, 1.65rem);
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 900;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(330px, 0.86fr) minmax(0, 1.14fr);
+      gap: 16px;
+      align-items: start;
+      min-height: 0;
+    }
+
+    .panel {
+      border-radius: 26px;
+      border: 3px solid rgba(23, 32, 51, 0.14);
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .form-panel,
+    .letter-panel {
+      padding: 16px;
+    }
+
+    .form-panel {
+      position: sticky;
+      top: 14px;
+    }
+
+    .form-panel h2,
+    .letter-panel h2 {
+      margin-bottom: 14px;
+      font-size: clamp(1.35rem, 4vw, 1.9rem);
+      line-height: 1.08;
+    }
+
+    form {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 56px;
+      padding: 10px 12px;
+      border: 3px solid rgba(23, 32, 51, 0.22);
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--ink);
+      outline: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+      line-height: 1.35;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 4px rgba(53, 167, 255, 0.18);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hazard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .hazard-card {
+      min-height: 96px;
+      display: grid;
+      place-items: center;
+      gap: 7px;
+      padding: 11px;
+      border-radius: 20px;
+      border: 3px solid rgba(23, 32, 51, 0.2);
+      background: var(--paper);
+      color: var(--ink);
+      text-align: center;
+      font-size: 0.98rem;
+      font-weight: 900;
+      box-shadow: 5px 5px 0 rgba(23, 32, 51, 0.08);
+    }
+
+    .hazard-card .icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      color: #fff;
+    }
+
+    .hazard-card.active {
+      border-color: var(--ink);
+      background: var(--cream);
+      box-shadow: 7px 7px 0 rgba(23, 32, 51, 0.13);
+      transform: translateY(-1px);
+    }
+
+    .severity {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .severity button {
+      min-height: 52px;
+      border-radius: 16px;
+      border: 3px solid rgba(23, 32, 51, 0.18);
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 900;
+    }
+
+    .severity button.active {
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .severity [data-severity="Minor"].active {
+      background: var(--mint);
+    }
+
+    .severity [data-severity="Major"].active {
+      background: var(--amber);
+      color: var(--ink);
+    }
+
+    .severity [data-severity="Dangerous"].active {
+      background: var(--red);
+    }
+
+    .button-row,
+    .letter-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      min-height: 60px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 18px;
+      border: 3px solid var(--ink);
+      color: var(--ink);
+      font-size: 1.08rem;
+      font-weight: 900;
+      box-shadow: 6px 6px 0 rgba(23, 32, 51, 0.13);
+    }
+
+    .primary-btn {
+      background: var(--amber);
+    }
+
+    .secondary-btn {
+      min-width: 60px;
+      background: #f1f5f9;
+    }
+
+    .message {
+      min-height: 26px;
+      margin-top: 12px;
+      color: #0d7a43;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .letter-card {
+      min-height: 420px;
+      display: grid;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 24px;
+      border: 4px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 10px 10px 0 rgba(23, 32, 51, 0.11);
+    }
+
+    .letter-head {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 3px solid var(--line);
+    }
+
+    .letter-icon {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      border-radius: 22px;
+      border: 3px solid var(--ink);
+      color: #fff;
+      background: var(--orange);
+      box-shadow: 6px 6px 0 rgba(23, 32, 51, 0.1);
+    }
+
+    .letter-head h3 {
+      font-size: clamp(1.32rem, 5vw, 2rem);
+      line-height: 1;
+      overflow-wrap: anywhere;
+    }
+
+    .letter-head p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .letter-text {
+      min-height: 230px;
+      padding: 14px;
+      border-radius: 20px;
+      background: #f7fbff;
+      border: 3px solid rgba(23, 32, 51, 0.1);
+      color: var(--ink);
+      font-size: 1.02rem;
+      font-weight: 800;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .note {
+      padding: 12px;
+      border-radius: 18px;
+      background: #fff1c2;
+      color: #6b5112;
+      font-size: 0.95rem;
+      font-weight: 850;
+      line-height: 1.35;
+    }
+
+    .saved {
+      margin-top: 16px;
+    }
+
+    .saved h2 {
+      margin-bottom: 10px;
+      font-size: 1.35rem;
+    }
+
+    .saved-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .saved-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      min-height: 76px;
+      padding: 12px;
+      border-radius: 18px;
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 6px 6px 0 rgba(23, 32, 51, 0.1);
+    }
+
+    .saved-dot {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      border: 3px solid var(--ink);
+      background: var(--orange);
+      color: #fff;
+    }
+
+    .saved-item strong {
+      display: block;
+      font-size: 1.04rem;
+      overflow-wrap: anywhere;
+    }
+
+    .saved-item span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .tiny-btn {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      background: #ffe1e8;
+      color: var(--ink);
+    }
+
+    .empty {
+      min-height: 140px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 20px;
+      border-radius: 20px;
+      border: 3px dashed rgba(23, 32, 51, 0.27);
+      color: var(--muted);
+      font-weight: 900;
+      line-height: 1.35;
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        padding: 14px;
+      }
+
+      .hero,
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-count {
+        width: 100%;
+        min-height: 88px;
+      }
+
+      .form-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .brand {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .two-col,
+      .hazard-grid,
+      .severity,
+      .button-row,
+      .letter-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .secondary-btn {
+        width: 100%;
+      }
+
+      .saved-item {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+
+      .tiny-btn {
+        grid-column: 1 / -1;
+        justify-self: end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 19h16"></path>
+            <path d="M6 19 10 5h4l4 14"></path>
+            <path d="M8.5 12h7"></path>
+            <path d="M7.2 16h9.6"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Pothole Reporter</h1>
+          <p>Describe a road problem, mark its danger level, and generate a formal complaint letter. Best for Class 9-12 students.</p>
+        </div>
+      </div>
+      <aside class="hero-count">
+        <div>
+          <strong id="draftCount">0</strong>
+          <span>saved letters</span>
+        </div>
+      </aside>
+    </header>
+
+    <section class="stats" aria-label="Reporter summary">
+      <article class="stat">
+        <div class="stat-icon" style="background: var(--orange);" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M10.3 3.2 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.2a2 2 0 0 0-3.4 0Z"></path>
+            <path d="M12 9v4"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+        </div>
+        <div>
+          <strong id="riskLabel">Major</strong>
+          <span>Selected risk</span>
+        </div>
+      </article>
+      <article class="stat">
+        <div class="stat-icon" style="background: var(--sky);" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 21s-7-4.4-7-10a7 7 0 0 1 14 0c0 5.6-7 10-7 10Z"></path>
+            <circle cx="12" cy="11" r="2.5"></circle>
+          </svg>
+        </div>
+        <div>
+          <strong>Location</strong>
+          <span>Road + landmark</span>
+        </div>
+      </article>
+      <article class="stat">
+        <div class="stat-icon" style="background: var(--mint);" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 4h14v16H5z"></path>
+            <path d="M8 8h8"></path>
+            <path d="M8 12h8"></path>
+            <path d="M8 16h5"></path>
+          </svg>
+        </div>
+        <div>
+          <strong>Letter</strong>
+          <span>Ready to copy</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="workspace">
+      <aside class="panel form-panel">
+        <h2>Complaint Details</h2>
+        <form id="reportForm">
+          <label>
+            Issue Type
+            <input type="hidden" id="issueType" value="Pothole">
+            <div class="hazard-grid" id="hazardGrid"></div>
+          </label>
+
+          <div class="two-col">
+            <label>
+              Road / Street
+              <input id="roadName" maxlength="60" placeholder="MG Road" required>
+            </label>
+            <label>
+              Area / Locality
+              <input id="areaName" maxlength="60" placeholder="near Green Park" required>
+            </label>
+          </div>
+
+          <div class="two-col">
+            <label>
+              Landmark
+              <input id="landmark" maxlength="60" placeholder="opposite bus stop">
+            </label>
+            <label>
+              Authority
+              <input id="authority" maxlength="60" value="Municipal Road Department" required>
+            </label>
+          </div>
+
+          <label>
+            Danger Level
+            <input type="hidden" id="severity" value="Major">
+            <div class="severity">
+              <button type="button" data-severity="Minor">Minor</button>
+              <button type="button" data-severity="Major" class="active">Major</button>
+              <button type="button" data-severity="Dangerous">Dangerous</button>
+            </div>
+          </label>
+
+          <label>
+            Issue Description
+            <textarea id="description" maxlength="220" placeholder="Example: The pothole is large and fills with water after rain. Two-wheelers slow suddenly here." required></textarea>
+          </label>
+
+          <div class="button-row">
+            <button class="primary-btn" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 4h14v16H5z"></path>
+                <path d="M8 8h8"></path>
+                <path d="M8 12h8"></path>
+                <path d="M8 16h5"></path>
+              </svg>
+              Generate Letter
+            </button>
+            <button class="secondary-btn" type="button" id="resetForm" title="Clear form" aria-label="Clear form">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 6 6 18"></path>
+                <path d="m6 6 12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </form>
+        <div class="message" id="message"></div>
+      </aside>
+
+      <section class="panel letter-panel">
+        <h2>Complaint Letter</h2>
+        <article class="letter-card">
+          <div class="letter-head">
+            <div class="letter-icon" id="letterIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" id="letterSvg">
+                <path d="M4 19h16"></path>
+                <path d="M6 19 10 5h4l4 14"></path>
+                <path d="M8.5 12h7"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 id="letterTitle">No letter yet</h3>
+              <p id="letterMeta">Fill the form and generate a complaint letter.</p>
+            </div>
+          </div>
+          <div class="letter-text" id="letterText">Your formal complaint letter will appear here.</div>
+          <div class="letter-actions">
+            <button class="primary-btn" type="button" id="copyLetter">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Copy Letter
+            </button>
+            <button class="secondary-btn" type="button" id="saveLetter">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path>
+                <path d="M17 21v-8H7v8"></path>
+                <path d="M7 3v5h8"></path>
+              </svg>
+              Save
+            </button>
+          </div>
+          <p class="note">This app works offline and does not send complaints online. Share the copied letter with a parent, teacher, resident group, or local road authority.</p>
+        </article>
+
+        <section class="saved">
+          <h2>Saved Drafts</h2>
+          <div class="saved-list" id="savedList"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <template id="emptyTemplate">
+    <div class="empty">No saved drafts yet. Generate and save a letter to keep it here on this device.</div>
+  </template>
+
+  <script>
+    const storageKey = "potholeReporter.savedDrafts";
+    const hazards = [
+      {
+        name: "Pothole",
+        color: "#ff7a3d",
+        icon: '<path d="M4 19h16"></path><path d="M6 19 10 5h4l4 14"></path><path d="M8.5 12h7"></path><path d="M7.2 16h9.6"></path>',
+        action: "repair the pothole and level the road surface"
+      },
+      {
+        name: "Broken Road",
+        color: "#856dff",
+        icon: '<path d="M3 18h18"></path><path d="M6 18 9 5h6l3 13"></path><path d="m10 9 4 4"></path><path d="m14 9-4 4"></path>',
+        action: "inspect and repair the broken road section"
+      },
+      {
+        name: "Open Drain",
+        color: "#35a7ff",
+        icon: '<path d="M4 7h16"></path><path d="M5 12h14"></path><path d="M4 17h16"></path><path d="M8 7v10"></path><path d="M16 7v10"></path>',
+        action: "cover or barricade the open drain and make the area safe"
+      },
+      {
+        name: "Waterlogging",
+        color: "#39d98a",
+        icon: '<path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11Z"></path><path d="M8 16c2 1.2 6 1.2 8 0"></path>',
+        action: "clear drainage and prevent waterlogging at this spot"
+      }
+    ];
+
+    const state = {
+      saved: loadSaved(),
+      currentLetter: "",
+      currentHazard: hazards[0]
+    };
+
+    const hazardGrid = document.querySelector("#hazardGrid");
+    const issueType = document.querySelector("#issueType");
+    const roadName = document.querySelector("#roadName");
+    const areaName = document.querySelector("#areaName");
+    const landmark = document.querySelector("#landmark");
+    const authority = document.querySelector("#authority");
+    const severity = document.querySelector("#severity");
+    const description = document.querySelector("#description");
+    const riskLabel = document.querySelector("#riskLabel");
+    const draftCount = document.querySelector("#draftCount");
+    const letterTitle = document.querySelector("#letterTitle");
+    const letterMeta = document.querySelector("#letterMeta");
+    const letterText = document.querySelector("#letterText");
+    const letterIcon = document.querySelector("#letterIcon");
+    const letterSvg = document.querySelector("#letterSvg");
+    const message = document.querySelector("#message");
+    const savedList = document.querySelector("#savedList");
+    const emptyTemplate = document.querySelector("#emptyTemplate");
+
+    init();
+
+    function init() {
+      renderHazards();
+      renderSaved();
+      updateLetterIcon(hazards[0]);
+
+      document.querySelector("#reportForm").addEventListener("submit", generateLetter);
+      document.querySelector("#resetForm").addEventListener("click", resetForm);
+      document.querySelector("#copyLetter").addEventListener("click", copyLetter);
+      document.querySelector("#saveLetter").addEventListener("click", saveCurrentLetter);
+
+      document.querySelectorAll("[data-severity]").forEach(button => {
+        button.addEventListener("click", () => {
+          severity.value = button.dataset.severity;
+          riskLabel.textContent = button.dataset.severity;
+          document.querySelectorAll("[data-severity]").forEach(item => item.classList.toggle("active", item === button));
+        });
+      });
+    }
+
+    function renderHazards() {
+      hazardGrid.innerHTML = "";
+      hazards.forEach(hazard => {
+        const button = document.createElement("button");
+        button.className = `hazard-card${hazard.name === issueType.value ? " active" : ""}`;
+        button.type = "button";
+        button.innerHTML = `
+          <span class="icon" style="background:${hazard.color};">
+            <svg viewBox="0 0 24 24" aria-hidden="true">${hazard.icon}</svg>
+          </span>
+          <span>${escapeHtml(hazard.name)}</span>
+        `;
+        button.addEventListener("click", () => {
+          issueType.value = hazard.name;
+          state.currentHazard = hazard;
+          updateLetterIcon(hazard);
+          renderHazards();
+        });
+        hazardGrid.appendChild(button);
+      });
+    }
+
+    function generateLetter(event) {
+      event.preventDefault();
+      const hazard = hazards.find(item => item.name === issueType.value) || hazards[0];
+      const road = roadName.value.trim();
+      const area = areaName.value.trim();
+      const spot = landmark.value.trim();
+      const place = spot ? `${road}, ${area}, near ${spot}` : `${road}, ${area}`;
+      const dateText = new Date().toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" });
+
+      const letter = [
+        `Date: ${dateText}`,
+        ``,
+        `To,`,
+        `The Officer In Charge,`,
+        `${authority.value.trim()},`,
+        ``,
+        `Subject: Complaint regarding ${hazard.name.toLowerCase()} at ${place}`,
+        ``,
+        `Respected Sir/Madam,`,
+        ``,
+        `I am writing to report a ${severity.value.toLowerCase()} road safety issue at ${place}. The issue is: ${description.value.trim()}`,
+        ``,
+        `This problem may create inconvenience and safety risk for pedestrians, cyclists, two-wheeler riders, and school students using this route. I request your department to kindly inspect the location and ${hazard.action} as soon as possible.`,
+        ``,
+        `Thank you for your attention to this matter.`,
+        ``,
+        `Yours faithfully,`,
+        `Concerned Student Citizen`
+      ].join("\n");
+
+      state.currentLetter = letter;
+      state.currentHazard = hazard;
+      letterTitle.textContent = `${hazard.name} Complaint`;
+      letterMeta.textContent = `${place} • ${severity.value} risk`;
+      letterText.textContent = letter;
+      updateLetterIcon(hazard);
+      showMessage("Complaint letter generated.");
+    }
+
+    async function copyLetter() {
+      if (!state.currentLetter) {
+        showMessage("Generate a letter first.", true);
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(state.currentLetter);
+        showMessage("Letter copied.");
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(letterText);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        showMessage("Letter selected. Use copy from your browser.");
+      }
+    }
+
+    function saveCurrentLetter() {
+      if (!state.currentLetter) {
+        showMessage("Generate a letter first.", true);
+        return;
+      }
+
+      const item = {
+        id: String(Date.now()),
+        title: letterTitle.textContent,
+        meta: letterMeta.textContent,
+        text: state.currentLetter,
+        color: state.currentHazard.color,
+        icon: state.currentHazard.icon
+      };
+      state.saved.unshift(item);
+      state.saved = state.saved.slice(0, 6);
+      saveSaved();
+      renderSaved();
+      showMessage("Draft saved on this device.");
+    }
+
+    function renderSaved() {
+      draftCount.textContent = state.saved.length;
+      savedList.innerHTML = "";
+      if (!state.saved.length) {
+        savedList.appendChild(emptyTemplate.content.cloneNode(true));
+        return;
+      }
+
+      state.saved.forEach(item => {
+        const row = document.createElement("article");
+        row.className = "saved-item";
+        row.innerHTML = `
+          <div class="saved-dot" style="background:${item.color};">
+            <svg viewBox="0 0 24 24" aria-hidden="true">${item.icon}</svg>
+          </div>
+          <div>
+            <strong>${escapeHtml(item.title)}</strong>
+            <span>${escapeHtml(item.meta)}</span>
+          </div>
+          <button class="tiny-btn" type="button" title="Delete draft" aria-label="Delete ${escapeHtml(item.title)}" data-delete="${item.id}">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18"></path>
+              <path d="M8 6V4h8v2"></path>
+              <path d="m19 6-1 14H6L5 6"></path>
+            </svg>
+          </button>
+        `;
+        row.addEventListener("click", event => {
+          if (event.target.closest("button")) return;
+          state.currentLetter = item.text;
+          letterTitle.textContent = item.title;
+          letterMeta.textContent = item.meta;
+          letterText.textContent = item.text;
+          letterIcon.style.background = item.color;
+          letterSvg.innerHTML = item.icon;
+        });
+        savedList.appendChild(row);
+      });
+
+      savedList.querySelectorAll("[data-delete]").forEach(button => {
+        button.addEventListener("click", () => {
+          state.saved = state.saved.filter(item => item.id !== button.dataset.delete);
+          saveSaved();
+          renderSaved();
+        });
+      });
+    }
+
+    function updateLetterIcon(hazard) {
+      letterIcon.style.background = hazard.color;
+      letterSvg.innerHTML = hazard.icon;
+    }
+
+    function resetForm() {
+      document.querySelector("#reportForm").reset();
+      issueType.value = "Pothole";
+      severity.value = "Major";
+      riskLabel.textContent = "Major";
+      authority.value = "Municipal Road Department";
+      state.currentHazard = hazards[0];
+      document.querySelectorAll("[data-severity]").forEach(item => item.classList.toggle("active", item.dataset.severity === "Major"));
+      renderHazards();
+      updateLetterIcon(hazards[0]);
+      showMessage("");
+    }
+
+    function showMessage(text, isError = false) {
+      message.textContent = text;
+      message.style.color = isError ? "#b3261e" : "#0d7a43";
+    }
+
+    function loadSaved() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        return saved ? JSON.parse(saved) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSaved() {
+      localStorage.setItem(storageKey, JSON.stringify(state.saved));
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+  </script>
+</body>
+</html>

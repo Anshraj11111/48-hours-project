@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emergency Contacts Card</title>
+  <style>
+    :root {
+      --primary: #ff5c8a;
+      --secondary: #ffd166;
+      --accent: #06d6a0;
+      --bg: #f7fbff;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+      color: var(--text);
+    }
+
+    body {
+      padding: 16px;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .hero {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding: 22px;
+      border-radius: 24px;
+      background: radial-gradient(circle at top left, rgba(255, 92, 138, 0.18), transparent 35%),
+                  radial-gradient(circle at bottom right, rgba(6, 214, 160, 0.18), transparent 30%),
+                  var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .hero strong {
+      color: var(--primary);
+    }
+
+    .content-grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    @media (min-width: 820px) {
+      .content-grid {
+        grid-template-columns: 1.1fr 0.9fr;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 1.4rem;
+    }
+
+    .form-row {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .form-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .form-field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .form-field label {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 16px;
+      font-size: 1rem;
+      transition: border-color 0.2s ease;
+      background: #f8fafc;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .button-row {
+      display: grid;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      text-decoration: none;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.02);
+    }
+
+    .button-primary {
+      background: linear-gradient(135deg, var(--primary), #ff9ccf);
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(255, 92, 138, 0.24);
+    }
+
+    .button-secondary {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .cards-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .contact-card {
+      border-radius: 20px;
+      padding: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.98), #fef4f8 100%);
+      border: 1px solid #f3e8ff;
+      display: grid;
+      gap: 12px;
+      position: relative;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .contact-card h3 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: #0f172a;
+    }
+
+    .contact-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.97rem;
+      line-height: 1.5;
+    }
+
+    .contact-card .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 92, 138, 0.12);
+      color: #b91c1c;
+      font-size: 0.85rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .contact-card button {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: #ef4444;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .contact-card button:hover {
+      background: #dc2626;
+    }
+
+    .summary-card {
+      display: grid;
+      gap: 12px;
+      padding: 18px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, var(--secondary), #fff3bf);
+      color: #1f2937;
+    }
+
+    .summary-card p {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .summary-card strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 1.1rem;
+      color: #111827;
+    }
+
+    .print-preview {
+      margin-top: 20px;
+      padding: 18px;
+      background: #f8fafc;
+      border-radius: 20px;
+      border: 1px dashed #cbd5e1;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .print-preview strong {
+      color: #111827;
+    }
+
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+      .button,
+      .print-preview,
+      .panel,
+      header p,
+      .summary-card {
+        display: none !important;
+      }
+      .page {
+        margin: 0;
+        max-width: none;
+      }
+      .cards-list {
+        gap: 10px;
+      }
+      .contact-card {
+        border: 1px solid #d1d5db;
+        box-shadow: none;
+        border-radius: 12px;
+      }
+      .contact-card button {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Emergency Contacts Card</h1>
+      <p>Save your most important emergency contacts and create a printable safety card for school, sports, or travel.</p>
+    </header>
+
+    <section class="hero">
+      <div>
+        <strong>Fill name, number, relation,</strong> then tap Add Contact. Use the printable card to keep important details handy.
+      </div>
+      <div class="button-row">
+        <button class="button button-primary" id="printButton">Print Safety Card</button>
+      </div>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel">
+        <h2>Add a Contact</h2>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="contactName">Name</label>
+            <input id="contactName" type="text" placeholder="e.g. Mom" aria-label="Contact name" />
+          </div>
+          <div class="form-field">
+            <label for="contactNumber">Phone Number</label>
+            <input id="contactNumber" type="tel" placeholder="e.g. 555-123-4567" aria-label="Contact phone number" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="contactRelation">Relation</label>
+            <input id="contactRelation" type="text" placeholder="e.g. Teacher or Guardian" aria-label="Contact relation" />
+          </div>
+          <div class="form-field">
+            <label for="contactType">Type</label>
+            <select id="contactType" aria-label="Contact type">
+              <option value="Family">Family</option>
+              <option value="School">School</option>
+              <option value="Medical">Medical</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="button-row">
+          <button class="button button-primary" id="addContactButton">Add Contact</button>
+          <button class="button button-secondary" id="clearAllButton">Clear All</button>
+        </div>
+        <div class="print-preview">
+          <strong>Tip:</strong> After adding contacts, press Print Safety Card and keep the card in your backpack or locker.
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Saved Contacts</h2>
+        <div id="cardsList" class="cards-list"></div>
+        <div class="summary-card">
+          <p>Total contacts saved: <strong id="totalCount">0</strong></p>
+          <p>Tap the delete button on any card to remove it. Your list is stored locally in the browser.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const nameInput = document.getElementById('contactName');
+    const numberInput = document.getElementById('contactNumber');
+    const relationInput = document.getElementById('contactRelation');
+    const typeSelect = document.getElementById('contactType');
+    const addContactButton = document.getElementById('addContactButton');
+    const clearAllButton = document.getElementById('clearAllButton');
+    const printButton = document.getElementById('printButton');
+    const cardsList = document.getElementById('cardsList');
+    const totalCount = document.getElementById('totalCount');
+
+    const STORAGE_KEY = 'emergencyContactsCard.contacts';
+
+    function getContacts() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      try {
+        return saved ? JSON.parse(saved) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveContacts(contacts) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
+    }
+
+    function renderContacts() {
+      const contacts = getContacts();
+      cardsList.innerHTML = '';
+      totalCount.textContent = contacts.length;
+
+      if (!contacts.length) {
+        const emptyState = document.createElement('div');
+        emptyState.style.padding = '20px 16px';
+        emptyState.style.borderRadius = '16px';
+        emptyState.style.background = '#f8fafc';
+        emptyState.style.color = '#475569';
+        emptyState.textContent = 'No contacts yet. Add at least one emergency contact to create your printable card.';
+        cardsList.appendChild(emptyState);
+        return;
+      }
+
+      contacts.forEach((contact, index) => {
+        const card = document.createElement('article');
+        card.className = 'contact-card';
+
+        const title = document.createElement('h3');
+        title.textContent = contact.name || 'Unknown';
+        card.appendChild(title);
+
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = contact.type || 'Other';
+        card.appendChild(badge);
+
+        const relation = document.createElement('p');
+        relation.textContent = `Relation: ${contact.relation || 'Not specified'}`;
+        card.appendChild(relation);
+
+        const number = document.createElement('p');
+        number.innerHTML = `Phone: <strong>${contact.number || 'Not provided'}</strong>`;
+        card.appendChild(number);
+
+        const deleteButton = document.createElement('button');
+        deleteButton.textContent = 'Delete';
+        deleteButton.addEventListener('click', () => {
+          removeContact(index);
+        });
+        card.appendChild(deleteButton);
+
+        cardsList.appendChild(card);
+      });
+    }
+
+    function addContact() {
+      const name = nameInput.value.trim();
+      const number = numberInput.value.trim();
+      const relation = relationInput.value.trim();
+      const type = typeSelect.value;
+
+      if (!name || !number || !relation) {
+        alert('Please complete the name, phone number, and relation fields.');
+        return;
+      }
+
+      const contacts = getContacts();
+      contacts.push({ name, number, relation, type });
+      saveContacts(contacts);
+      renderContacts();
+      nameInput.value = '';
+      numberInput.value = '';
+      relationInput.value = '';
+      typeSelect.value = 'Family';
+      nameInput.focus();
+    }
+
+    function removeContact(index) {
+      const contacts = getContacts();
+      contacts.splice(index, 1);
+      saveContacts(contacts);
+      renderContacts();
+    }
+
+    function clearAllContacts() {
+      if (confirm('Remove all saved emergency contacts?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        renderContacts();
+      }
+    }
+
+    addContactButton.addEventListener('click', addContact);
+    clearAllButton.addEventListener('click', clearAllContacts);
+    printButton.addEventListener('click', () => window.print());
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
+        event.preventDefault();
+        addContact();
+      }
+    });
+
+    renderContacts();
+  </script>
+</body>
+</html>

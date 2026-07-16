@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chore Wheel Spinner</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #627086;
+      --paper: #ffffff;
+      --cream: #fff7df;
+      --pink: #ff70a6;
+      --blue: #35a7ff;
+      --green: #43d982;
+      --yellow: #ffd24a;
+      --orange: #ff9d42;
+      --purple: #876dff;
+      --teal: #17c8b8;
+      --line: rgba(23, 32, 51, 0.14);
+      --shadow: 0 20px 55px rgba(23, 32, 51, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 12%, rgba(255, 210, 74, 0.5), transparent 24rem),
+        radial-gradient(circle at 90% 14%, rgba(255, 112, 166, 0.32), transparent 24rem),
+        radial-gradient(circle at 76% 88%, rgba(53, 167, 255, 0.28), transparent 24rem),
+        linear-gradient(135deg, #f8fbff 0%, #fff7df 50%, #f0fff8 100%);
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    svg {
+      width: 25px;
+      height: 25px;
+      stroke: currentColor;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .app {
+      min-height: 100vh;
+      min-height: 100dvh;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .brand {
+      min-height: 135px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 32px;
+      color: #fff;
+      background:
+        linear-gradient(135deg, rgba(23, 32, 51, 0.92), rgba(135, 109, 255, 0.84)),
+        var(--purple);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand::after {
+      content: "";
+      position: absolute;
+      right: -62px;
+      top: -70px;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: conic-gradient(var(--yellow), var(--pink), var(--blue), var(--green), var(--yellow));
+      opacity: 0.42;
+    }
+
+    .brand-mark {
+      position: relative;
+      z-index: 1;
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--yellow);
+      color: var(--ink);
+      border: 5px solid #fff;
+      box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.16);
+      flex: 0 0 auto;
+    }
+
+    .brand-mark svg {
+      width: 38px;
+      height: 38px;
+    }
+
+    .brand-copy {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.75rem, 6vw, 3.1rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      max-width: 46rem;
+      margin-top: 8px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: clamp(1rem, 3vw, 1.14rem);
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .count-card {
+      width: 166px;
+      min-height: 135px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 14px;
+      border-radius: 30px;
+      border: 4px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 8px 8px 0 rgba(23, 32, 51, 0.13);
+    }
+
+    .count-card strong {
+      display: block;
+      color: var(--purple);
+      font-size: 2.55rem;
+      line-height: 1;
+    }
+
+    .count-card span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 22px;
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 8px 8px 0 rgba(23, 32, 51, 0.1);
+    }
+
+    .stat-icon {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 17px;
+      border: 3px solid var(--ink);
+      color: #fff;
+      flex: 0 0 auto;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: clamp(1.22rem, 4vw, 1.65rem);
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 900;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.84fr) minmax(0, 1.16fr);
+      gap: 16px;
+      align-items: start;
+      min-height: 0;
+    }
+
+    .panel {
+      border-radius: 28px;
+      border: 3px solid rgba(23, 32, 51, 0.14);
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .setup-panel,
+    .wheel-panel {
+      padding: 16px;
+    }
+
+    .setup-panel {
+      position: sticky;
+      top: 14px;
+    }
+
+    .setup-panel h2,
+    .wheel-panel h2 {
+      margin-bottom: 14px;
+      font-size: clamp(1.35rem, 4vw, 1.9rem);
+      line-height: 1.08;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    input {
+      width: 100%;
+      min-height: 56px;
+      padding: 10px 12px;
+      border: 3px solid rgba(23, 32, 51, 0.22);
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--ink);
+      outline: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(53, 167, 255, 0.18);
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .spin-btn {
+      min-height: 58px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 18px;
+      border: 3px solid var(--ink);
+      color: var(--ink);
+      font-size: 1.06rem;
+      font-weight: 900;
+      box-shadow: 6px 6px 0 rgba(23, 32, 51, 0.13);
+    }
+
+    .primary-btn {
+      padding: 0 16px;
+      background: var(--green);
+    }
+
+    .secondary-btn {
+      min-width: 58px;
+      background: #f3f5fb;
+    }
+
+    .spin-btn {
+      width: 100%;
+      min-height: 66px;
+      background: var(--yellow);
+      font-size: 1.22rem;
+    }
+
+    .list {
+      display: grid;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      min-height: 52px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 17px;
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 5px 5px 0 rgba(23, 32, 51, 0.08);
+      font-weight: 900;
+    }
+
+    .dot {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .tag span {
+      overflow-wrap: anywhere;
+    }
+
+    .tiny-btn {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      border: 3px solid var(--ink);
+      background: #ffe1e8;
+      color: var(--ink);
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .message {
+      min-height: 26px;
+      margin-top: 12px;
+      color: #0d7a43;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .wheel-stage {
+      display: grid;
+      place-items: center;
+      padding: 8px;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(420px, 88vw);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -2px;
+      z-index: 3;
+      width: 0;
+      height: 0;
+      border-left: 22px solid transparent;
+      border-right: 22px solid transparent;
+      border-top: 42px solid var(--ink);
+      filter: drop-shadow(0 5px 0 rgba(23, 32, 51, 0.12));
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 8px solid var(--ink);
+      background: conic-gradient(
+        var(--pink) 0 45deg,
+        var(--yellow) 45deg 90deg,
+        var(--blue) 90deg 135deg,
+        var(--green) 135deg 180deg,
+        var(--orange) 180deg 225deg,
+        var(--purple) 225deg 270deg,
+        var(--teal) 270deg 315deg,
+        var(--cream) 315deg 360deg
+      );
+      box-shadow: 14px 14px 0 rgba(23, 32, 51, 0.1), inset 0 0 0 12px rgba(255, 255, 255, 0.32);
+      transition: transform 3.2s cubic-bezier(0.12, 0.78, 0.18, 1);
+    }
+
+    .wheel-center {
+      position: absolute;
+      width: 142px;
+      height: 142px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 12px;
+      border-radius: 50%;
+      border: 6px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 7px 7px 0 rgba(23, 32, 51, 0.12);
+      z-index: 2;
+      font-weight: 900;
+    }
+
+    .wheel-center strong {
+      display: block;
+      font-size: 1.08rem;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+
+    .wheel-center span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .result-card {
+      margin-top: 16px;
+      display: grid;
+      gap: 12px;
+      padding: 15px;
+      border-radius: 24px;
+      border: 4px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 10px 10px 0 rgba(23, 32, 51, 0.11);
+    }
+
+    .result-card h3 {
+      font-size: clamp(1.32rem, 5vw, 1.9rem);
+      line-height: 1.08;
+    }
+
+    .assignment {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding: 13px;
+      border-radius: 20px;
+      background: #f7fbff;
+      border: 3px solid rgba(23, 32, 51, 0.1);
+    }
+
+    .big-icon {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      border: 3px solid var(--ink);
+      background: var(--pink);
+      color: #fff;
+      flex: 0 0 auto;
+    }
+
+    .assignment strong {
+      display: block;
+      font-size: 1.22rem;
+      overflow-wrap: anywhere;
+    }
+
+    .assignment span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.98rem;
+      font-weight: 850;
+    }
+
+    .history {
+      margin-top: 16px;
+    }
+
+    .history h2 {
+      margin-bottom: 10px;
+      font-size: 1.35rem;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .empty {
+      min-height: 110px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 18px;
+      border-radius: 20px;
+      border: 3px dashed rgba(23, 32, 51, 0.27);
+      color: var(--muted);
+      font-weight: 900;
+      line-height: 1.35;
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        padding: 14px;
+      }
+
+      .topbar,
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .count-card {
+        width: 100%;
+        min-height: 92px;
+      }
+
+      .setup-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .brand {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .stats,
+      .input-row,
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .primary-btn,
+      .secondary-btn {
+        width: 100%;
+      }
+
+      .wheel-center {
+        width: 124px;
+        height: 124px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <section class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3v18"></path>
+            <path d="M3 12h18"></path>
+            <path d="m6 6 12 12"></path>
+            <path d="m18 6-12 12"></path>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>Chore Wheel Spinner</h1>
+          <p>Add family members and chores, then spin to assign a random task. Best for Class 6-8 students.</p>
+        </div>
+      </section>
+      <aside class="count-card">
+        <div>
+          <strong id="spinCount">0</strong>
+          <span>spins today</span>
+        </div>
+      </aside>
+    </header>
+
+    <section class="stats" aria-label="Wheel summary">
+      <article class="stat">
+        <div class="stat-icon" style="background: var(--blue);" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M16 21v-2a4 4 0 0 0-8 0v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </div>
+        <div>
+          <strong id="memberCount">0</strong>
+          <span>members</span>
+        </div>
+      </article>
+      <article class="stat">
+        <div class="stat-icon" style="background: var(--green);" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 11 12 14 22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </div>
+        <div>
+          <strong id="choreCount">0</strong>
+          <span>chores</span>
+        </div>
+      </article>
+      <article class="stat">
+        <div class="stat-icon" style="background: var(--orange);" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2v20"></path>
+            <path d="m17 5-5-3-5 3"></path>
+            <path d="m17 19-5 3-5-3"></path>
+          </svg>
+        </div>
+        <div>
+          <strong>Random</strong>
+          <span>fair assignment</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="workspace">
+      <aside class="panel setup-panel">
+        <h2>Setup Wheel</h2>
+        <label>
+          Family Members
+          <div class="input-row">
+            <input id="memberInput" maxlength="24" placeholder="Riya">
+            <button class="primary-btn" type="button" id="addMember">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+              Add
+            </button>
+          </div>
+        </label>
+        <div class="list" id="memberList"></div>
+
+        <label>
+          Chores
+          <div class="input-row">
+            <input id="choreInput" maxlength="30" placeholder="Water plants">
+            <button class="primary-btn" type="button" id="addChore">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+              Add
+            </button>
+          </div>
+        </label>
+        <div class="list" id="choreList"></div>
+
+        <div class="toolbar">
+          <button class="secondary-btn" type="button" id="loadSample">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 4h14v16H5z"></path>
+              <path d="M8 8h8"></path>
+              <path d="M8 12h8"></path>
+              <path d="M8 16h5"></path>
+            </svg>
+            Sample
+          </button>
+          <button class="secondary-btn" type="button" id="clearAll">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18"></path>
+              <path d="M8 6V4h8v2"></path>
+              <path d="m19 6-1 14H6L5 6"></path>
+            </svg>
+            Clear
+          </button>
+        </div>
+        <div class="message" id="message"></div>
+      </aside>
+
+      <section class="panel wheel-panel">
+        <h2>Spin Assignment</h2>
+        <div class="wheel-stage">
+          <div class="wheel-wrap">
+            <div class="pointer" aria-hidden="true"></div>
+            <div class="wheel" id="wheel" aria-hidden="true"></div>
+            <div class="wheel-center">
+              <div>
+                <strong id="wheelLabel">Ready?</strong>
+                <span>tap spin</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="spin-btn" type="button" id="spinBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+            <path d="M3 4v5h5"></path>
+          </svg>
+          Spin the Wheel
+        </button>
+
+        <article class="result-card">
+          <h3 id="resultTitle">No assignment yet</h3>
+          <div class="assignment">
+            <div class="big-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M9 11 12 14 22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+            </div>
+            <div>
+              <strong id="assignmentText">Add members and chores first.</strong>
+              <span id="assignmentNote">The result will appear here.</span>
+            </div>
+          </div>
+        </article>
+
+        <section class="history">
+          <h2>Recent Assignments</h2>
+          <div class="history-list" id="historyList"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <template id="emptyTemplate">
+    <div class="empty">No assignments yet. Spin the wheel to make one.</div>
+  </template>
+
+  <script>
+    const storageKey = "choreWheelSpinner.data";
+    const colors = ["#ff70a6", "#35a7ff", "#43d982", "#ffd24a", "#ff9d42", "#876dff", "#17c8b8"];
+    const state = loadState();
+    let rotation = 0;
+    let spinning = false;
+
+    const memberInput = document.querySelector("#memberInput");
+    const choreInput = document.querySelector("#choreInput");
+    const memberList = document.querySelector("#memberList");
+    const choreList = document.querySelector("#choreList");
+    const memberCount = document.querySelector("#memberCount");
+    const choreCount = document.querySelector("#choreCount");
+    const spinCount = document.querySelector("#spinCount");
+    const wheel = document.querySelector("#wheel");
+    const wheelLabel = document.querySelector("#wheelLabel");
+    const spinBtn = document.querySelector("#spinBtn");
+    const resultTitle = document.querySelector("#resultTitle");
+    const assignmentText = document.querySelector("#assignmentText");
+    const assignmentNote = document.querySelector("#assignmentNote");
+    const historyList = document.querySelector("#historyList");
+    const message = document.querySelector("#message");
+    const emptyTemplate = document.querySelector("#emptyTemplate");
+
+    init();
+
+    function init() {
+      render();
+      document.querySelector("#addMember").addEventListener("click", addMember);
+      document.querySelector("#addChore").addEventListener("click", addChore);
+      document.querySelector("#loadSample").addEventListener("click", loadSample);
+      document.querySelector("#clearAll").addEventListener("click", clearAll);
+      spinBtn.addEventListener("click", spin);
+
+      memberInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") addMember();
+      });
+      choreInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") addChore();
+      });
+    }
+
+    function addMember() {
+      const name = memberInput.value.trim();
+      if (!name) return showMessage("Type a family member name.", true);
+      state.members.push(name);
+      memberInput.value = "";
+      saveState();
+      render();
+      showMessage("Member added.");
+    }
+
+    function addChore() {
+      const chore = choreInput.value.trim();
+      if (!chore) return showMessage("Type a chore name.", true);
+      state.chores.push(chore);
+      choreInput.value = "";
+      saveState();
+      render();
+      showMessage("Chore added.");
+    }
+
+    function removeItem(type, index) {
+      state[type].splice(index, 1);
+      saveState();
+      render();
+      showMessage("Item removed.");
+    }
+
+    function spin() {
+      if (spinning) return;
+      if (!state.members.length || !state.chores.length) {
+        showMessage("Add at least one member and one chore.", true);
+        return;
+      }
+
+      spinning = true;
+      spinBtn.disabled = true;
+      const member = pickRandom(state.members);
+      const chore = pickRandom(state.chores);
+      const turns = 4 + Math.floor(Math.random() * 4);
+      rotation += turns * 360 + Math.floor(Math.random() * 360);
+      wheel.style.transform = `rotate(${rotation}deg)`;
+      wheelLabel.textContent = "Spinning...";
+      showMessage("");
+
+      window.setTimeout(() => {
+        const item = {
+          id: String(Date.now()),
+          member,
+          chore,
+          time: new Date().toLocaleTimeString("en", { hour: "numeric", minute: "2-digit" })
+        };
+        state.history.unshift(item);
+        state.history = state.history.slice(0, 8);
+        state.spins += 1;
+        saveState();
+        resultTitle.textContent = "Chore Assigned";
+        assignmentText.textContent = `${member} gets: ${chore}`;
+        assignmentNote.textContent = `Assigned at ${item.time}`;
+        wheelLabel.textContent = member;
+        spinning = false;
+        spinBtn.disabled = false;
+        render();
+        showMessage("Assignment ready.");
+      }, 3300);
+    }
+
+    function render() {
+      memberCount.textContent = state.members.length;
+      choreCount.textContent = state.chores.length;
+      spinCount.textContent = state.spins;
+      renderTags(memberList, state.members, "members");
+      renderTags(choreList, state.chores, "chores");
+      renderHistory();
+      updateWheelColors();
+    }
+
+    function renderTags(container, items, type) {
+      container.innerHTML = "";
+      if (!items.length) {
+        container.appendChild(emptyTemplate.content.cloneNode(true));
+        return;
+      }
+
+      items.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "tag";
+        row.innerHTML = `
+          <div class="dot" style="background:${colors[index % colors.length]};">${index + 1}</div>
+          <span>${escapeHtml(item)}</span>
+          <button class="tiny-btn" type="button" title="Remove" aria-label="Remove ${escapeHtml(item)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        `;
+        row.querySelector("button").addEventListener("click", () => removeItem(type, index));
+        container.appendChild(row);
+      });
+    }
+
+    function renderHistory() {
+      historyList.innerHTML = "";
+      if (!state.history.length) {
+        historyList.appendChild(emptyTemplate.content.cloneNode(true));
+        return;
+      }
+
+      state.history.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "tag";
+        row.innerHTML = `
+          <div class="dot" style="background:${colors[index % colors.length]};">${index + 1}</div>
+          <span>${escapeHtml(item.member)} - ${escapeHtml(item.chore)} <small>(${escapeHtml(item.time)})</small></span>
+          <button class="tiny-btn" type="button" title="Delete" aria-label="Delete assignment">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18"></path>
+              <path d="M8 6V4h8v2"></path>
+              <path d="m19 6-1 14H6L5 6"></path>
+            </svg>
+          </button>
+        `;
+        row.querySelector("button").addEventListener("click", () => {
+          state.history = state.history.filter(saved => saved.id !== item.id);
+          saveState();
+          render();
+        });
+        historyList.appendChild(row);
+      });
+    }
+
+    function updateWheelColors() {
+      const total = Math.max(6, state.members.length + state.chores.length);
+      const step = 360 / total;
+      const slices = [];
+      for (let index = 0; index < total; index += 1) {
+        slices.push(`${colors[index % colors.length]} ${index * step}deg ${(index + 1) * step}deg`);
+      }
+      wheel.style.background = `conic-gradient(${slices.join(",")})`;
+    }
+
+    function loadSample() {
+      state.members = ["Riya", "Aman", "Kabir", "Meera"];
+      state.chores = ["Water plants", "Fold clothes", "Set table", "Dust shelf", "Feed pet"];
+      saveState();
+      render();
+      showMessage("Sample family wheel loaded.");
+    }
+
+    function clearAll() {
+      if (!window.confirm("Clear members, chores, and history?")) return;
+      state.members = [];
+      state.chores = [];
+      state.history = [];
+      state.spins = 0;
+      saveState();
+      resultTitle.textContent = "No assignment yet";
+      assignmentText.textContent = "Add members and chores first.";
+      assignmentNote.textContent = "The result will appear here.";
+      wheelLabel.textContent = "Ready?";
+      render();
+      showMessage("Wheel cleared.");
+    }
+
+    function pickRandom(items) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function showMessage(text, isError = false) {
+      message.textContent = text;
+      message.style.color = isError ? "#b3261e" : "#0d7a43";
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved) return JSON.parse(saved);
+      } catch {
+      }
+      return { members: [], chores: [], history: [], spins: 0 };
+    }
+
+    function saveState() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+  </script>
+</body>
+</html>

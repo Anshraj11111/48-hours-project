@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Road Safety Quiz</title>
+  <style>
+    :root {
+      --ink: #16213e;
+      --muted: #5f6f86;
+      --paper: #ffffff;
+      --road: #293241;
+      --yellow: #ffd23f;
+      --red: #ff4d5e;
+      --green: #42d77d;
+      --blue: #35a7ff;
+      --orange: #ff9f43;
+      --purple: #8367ff;
+      --cream: #fff8df;
+      --line: rgba(22, 33, 62, 0.14);
+      --shadow: 0 20px 55px rgba(22, 33, 62, 0.17);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 210, 63, 0.45), transparent 24rem),
+        radial-gradient(circle at 88% 12%, rgba(53, 167, 255, 0.3), transparent 24rem),
+        radial-gradient(circle at 76% 88%, rgba(66, 215, 125, 0.28), transparent 24rem),
+        linear-gradient(135deg, #f6fbff 0%, #fff8df 52%, #f2fff8 100%);
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    svg {
+      width: 25px;
+      height: 25px;
+      stroke: currentColor;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .app {
+      min-height: 100vh;
+      min-height: 100dvh;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 16px;
+    }
+
+    .hero {
+      min-height: 170px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      border-radius: 30px;
+      color: #fff;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 44px, rgba(255, 210, 63, 0.86) 44px 56px, transparent 56px 100px),
+        linear-gradient(135deg, #16213e, #293241);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 5px solid #fff;
+      background: var(--red);
+      color: #fff;
+      box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.18);
+      flex: 0 0 auto;
+    }
+
+    .brand-mark svg {
+      width: 38px;
+      height: 38px;
+      stroke-width: 3.2;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.75rem, 6vw, 3.1rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      max-width: 42rem;
+      margin-top: 8px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: clamp(1rem, 3vw, 1.14rem);
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .score-pill {
+      width: 152px;
+      min-height: 118px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 14px;
+      border-radius: 28px;
+      border: 4px solid #fff;
+      background: rgba(255, 255, 255, 0.13);
+      backdrop-filter: blur(8px);
+      font-weight: 900;
+    }
+
+    .score-pill strong {
+      display: block;
+      color: var(--yellow);
+      font-size: 2.5rem;
+      line-height: 1;
+    }
+
+    .score-pill span {
+      display: block;
+      margin-top: 6px;
+      color: #fff;
+      font-size: 0.98rem;
+    }
+
+    .progress-panel {
+      padding: 13px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      border-radius: 24px;
+      border: 3px solid rgba(22, 33, 62, 0.14);
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 16px 38px rgba(22, 33, 62, 0.12);
+      backdrop-filter: blur(8px);
+    }
+
+    .bar {
+      height: 28px;
+      border-radius: 999px;
+      border: 3px solid var(--ink);
+      overflow: hidden;
+      background: #e9eef5;
+    }
+
+    .bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      transition: width 220ms ease;
+    }
+
+    .progress-label {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 13px;
+      border-radius: 16px;
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .quiz-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      border-radius: 28px;
+      border: 3px solid rgba(22, 33, 62, 0.14);
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .quiz-card {
+      min-height: 520px;
+      padding: 18px;
+    }
+
+    .question-top {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .question-icon {
+      width: 76px;
+      height: 76px;
+      display: grid;
+      place-items: center;
+      border-radius: 24px;
+      border: 4px solid var(--ink);
+      background: var(--yellow);
+      color: var(--ink);
+      box-shadow: 8px 8px 0 rgba(22, 33, 62, 0.12);
+    }
+
+    .question-icon svg {
+      width: 38px;
+      height: 38px;
+    }
+
+    .question-top h2 {
+      font-size: clamp(1.45rem, 5vw, 2.25rem);
+      line-height: 1.08;
+      overflow-wrap: anywhere;
+    }
+
+    .question-top p {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 1.02rem;
+      font-weight: 900;
+    }
+
+    .answers {
+      display: grid;
+      gap: 12px;
+    }
+
+    .answer {
+      min-height: 72px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 22px;
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      text-align: left;
+      box-shadow: 7px 7px 0 rgba(22, 33, 62, 0.1);
+      font-size: clamp(1.05rem, 3.5vw, 1.22rem);
+      font-weight: 900;
+    }
+
+    .answer .letter {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: var(--cream);
+      border: 3px solid var(--ink);
+      flex: 0 0 auto;
+    }
+
+    .answer.correct {
+      background: #dcffe9;
+      border-color: #147a42;
+    }
+
+    .answer.wrong {
+      background: #ffe1e8;
+      border-color: #9d1027;
+    }
+
+    .answer:disabled {
+      cursor: default;
+    }
+
+    .feedback {
+      min-height: 88px;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 22px;
+      border: 3px solid var(--line);
+      background: #f7fbff;
+      color: var(--muted);
+      font-size: 1.05rem;
+      font-weight: 850;
+      line-height: 1.38;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      min-height: 60px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 18px;
+      border: 3px solid var(--ink);
+      color: var(--ink);
+      font-size: 1.08rem;
+      font-weight: 900;
+      box-shadow: 6px 6px 0 rgba(22, 33, 62, 0.13);
+    }
+
+    .primary-btn {
+      background: var(--green);
+    }
+
+    .secondary-btn {
+      min-width: 60px;
+      background: var(--paper);
+    }
+
+    .side-panel {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .side-panel h2 {
+      font-size: 1.35rem;
+      line-height: 1.1;
+    }
+
+    .rule-card {
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 20px;
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 6px 6px 0 rgba(22, 33, 62, 0.1);
+    }
+
+    .rule-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      color: #fff;
+      border: 3px solid var(--ink);
+      flex: 0 0 auto;
+    }
+
+    .rule-card strong {
+      display: block;
+      font-size: 1.05rem;
+    }
+
+    .rule-card span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.28;
+    }
+
+    .result-screen {
+      min-height: 520px;
+      display: none;
+      place-items: center;
+      text-align: center;
+      padding: 22px;
+    }
+
+    .result-screen.show {
+      display: grid;
+    }
+
+    .result-badge {
+      width: 158px;
+      height: 158px;
+      margin: 0 auto 16px;
+      display: grid;
+      place-items: center;
+      border-radius: 42px;
+      border: 5px solid var(--ink);
+      background: var(--yellow);
+      box-shadow: 10px 10px 0 rgba(22, 33, 62, 0.12);
+    }
+
+    .result-badge strong {
+      display: block;
+      font-size: 3.2rem;
+      line-height: 1;
+    }
+
+    .result-badge span {
+      display: block;
+      margin-top: 5px;
+      font-weight: 900;
+    }
+
+    .result-screen h2 {
+      font-size: clamp(1.7rem, 6vw, 2.6rem);
+      line-height: 1.05;
+      margin-bottom: 10px;
+    }
+
+    .result-screen p {
+      max-width: 34rem;
+      margin: 0 auto 16px;
+      color: var(--muted);
+      font-size: 1.1rem;
+      font-weight: 850;
+      line-height: 1.38;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        padding: 14px;
+      }
+
+      .hero,
+      .quiz-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .score-pill {
+        width: 100%;
+        min-height: 84px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .brand,
+      .question-top {
+        align-items: flex-start;
+        grid-template-columns: 1fr;
+      }
+
+      .brand {
+        flex-direction: column;
+      }
+
+      .progress-panel,
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      .progress-label,
+      .secondary-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2 4 21h16L12 2Z"></path>
+            <path d="M12 9v4"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Road Safety Quiz</h1>
+          <p>MCQ traffic rules quiz with instant feedback and score at the end. Best for Class 6-8 students.</p>
+        </div>
+      </div>
+      <aside class="score-pill">
+        <div>
+          <strong id="scoreText">0</strong>
+          <span>score</span>
+        </div>
+      </aside>
+    </header>
+
+    <section class="progress-panel" aria-label="Quiz progress">
+      <div class="bar" aria-hidden="true">
+        <div class="bar-fill" id="barFill"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">Question 1 / 10</div>
+    </section>
+
+    <section class="quiz-shell">
+      <section class="panel quiz-card" id="quizCard" aria-live="polite">
+        <div class="question-top">
+          <div class="question-icon" id="questionIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" id="questionSvg"></svg>
+          </div>
+          <div>
+            <h2 id="questionText">Question</h2>
+            <p>Choose one answer</p>
+          </div>
+        </div>
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback">Pick an option to check your answer.</div>
+        <div class="actions">
+          <button class="primary-btn" type="button" id="nextBtn" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m13 5 7 7-7 7"></path>
+            </svg>
+            Next
+          </button>
+          <button class="secondary-btn" type="button" id="restartBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+              <path d="M3 4v5h5"></path>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel result-screen" id="resultScreen">
+        <div>
+          <div class="result-badge">
+            <div>
+              <strong id="finalScore">0</strong>
+              <span>/ 10</span>
+            </div>
+          </div>
+          <h2 id="resultTitle">Quiz Complete</h2>
+          <p id="resultNote">Great effort. Review the rules and try again to improve your score.</p>
+          <button class="primary-btn" type="button" id="playAgain">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+              <path d="M3 4v5h5"></path>
+            </svg>
+            Play Again
+          </button>
+        </div>
+      </section>
+
+      <aside class="panel side-panel">
+        <h2>Safety Rules</h2>
+        <article class="rule-card">
+          <div class="rule-icon" style="background: var(--red);" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </div>
+          <div>
+            <strong>Stop</strong>
+            <span>Red light means stop before the crossing line.</span>
+          </div>
+        </article>
+        <article class="rule-card">
+          <div class="rule-icon" style="background: var(--green);" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="m20 6-11 11-5-5"></path>
+            </svg>
+          </div>
+          <div>
+            <strong>Go Safely</strong>
+            <span>Green means go only when the road is clear.</span>
+          </div>
+        </article>
+        <article class="rule-card">
+          <div class="rule-icon" style="background: var(--blue);" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 21s-7-4.4-7-10a7 7 0 0 1 14 0c0 5.6-7 10-7 10Z"></path>
+              <circle cx="12" cy="11" r="2.5"></circle>
+            </svg>
+          </div>
+          <div>
+            <strong>Use Crossings</strong>
+            <span>Use zebra crossings, footpaths, and pedestrian signals.</span>
+          </div>
+        </article>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        question: "What should you do when the traffic light is red?",
+        options: ["Stop before the line", "Run across quickly", "Only slow down", "Wave at cars"],
+        answer: 0,
+        explain: "Red light means stop. Wait until the signal allows you to move.",
+        icon: "stop"
+      },
+      {
+        question: "Where should pedestrians cross a busy road?",
+        options: ["Anywhere they like", "At a zebra crossing", "Between parked cars", "On a road curve"],
+        answer: 1,
+        explain: "A zebra crossing is made for pedestrians and helps drivers see you.",
+        icon: "crossing"
+      },
+      {
+        question: "Why should you wear a helmet on a bicycle or two-wheeler?",
+        options: ["It looks shiny", "It protects the head", "It makes you faster", "It replaces brakes"],
+        answer: 1,
+        explain: "A helmet protects your head and can reduce serious injury.",
+        icon: "helmet"
+      },
+      {
+        question: "What does a yellow traffic light usually mean?",
+        options: ["Speed up", "Get ready to stop", "Park here", "Turn around"],
+        answer: 1,
+        explain: "Yellow warns that the signal is changing. Slow down and prepare to stop safely.",
+        icon: "light"
+      },
+      {
+        question: "What should you do before crossing a road?",
+        options: ["Look left and right", "Close your eyes", "Use headphones loudly", "Run without stopping"],
+        answer: 0,
+        explain: "Always stop, look both ways, listen, and cross only when safe.",
+        icon: "eye"
+      },
+      {
+        question: "Which place is safest for walking beside a road?",
+        options: ["Middle of the road", "Footpath", "Divider", "Cycle lane for racing"],
+        answer: 1,
+        explain: "Footpaths are made for pedestrians and keep you away from moving vehicles.",
+        icon: "walk"
+      },
+      {
+        question: "What should you avoid while crossing the road?",
+        options: ["Holding an adult's hand", "Checking both sides", "Using a phone", "Waiting for a signal"],
+        answer: 2,
+        explain: "Phones distract you. Keep your eyes and ears on the road.",
+        icon: "phone"
+      },
+      {
+        question: "What should passengers wear in a car?",
+        options: ["Seat belt", "School tie only", "Sunglasses only", "Backpack in front"],
+        answer: 0,
+        explain: "Seat belts help keep passengers safe during sudden stops.",
+        icon: "belt"
+      },
+      {
+        question: "If a ball rolls onto the road, what should you do?",
+        options: ["Run after it", "Ask an adult and check traffic", "Jump from the curb", "Ignore vehicles"],
+        answer: 1,
+        explain: "Never run suddenly onto a road. Ask an adult and check traffic first.",
+        icon: "ball"
+      },
+      {
+        question: "What should you do near a school zone?",
+        options: ["Drive or cycle carefully", "Shout loudly at cars", "Block the road", "Race friends"],
+        answer: 0,
+        explain: "School zones need extra care because many children are walking nearby.",
+        icon: "school"
+      }
+    ];
+
+    const icons = {
+      stop: '<path d="M7 3h10l4 4v10l-4 4H7l-4-4V7Z"></path><path d="M8 12h8"></path>',
+      crossing: '<path d="M4 20h16"></path><path d="M6 16h12"></path><path d="M8 12h8"></path><path d="M10 8h4"></path>',
+      helmet: '<path d="M4 13a8 8 0 0 1 16 0v4H4Z"></path><path d="M4 17h16"></path><path d="M12 5v12"></path>',
+      light: '<circle cx="12" cy="6" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="12" cy="18" r="2"></circle><path d="M8 2h8v20H8Z"></path>',
+      eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle>',
+      walk: '<circle cx="12" cy="4" r="2"></circle><path d="M10 22 12 13l3 3 1 6"></path><path d="M9 9h4l3 3"></path><path d="M8 16l-3 3"></path>',
+      phone: '<rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M11 18h2"></path>',
+      belt: '<path d="M4 8h16"></path><path d="M7 8v9a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3V8"></path><path d="m8 4 8 16"></path>',
+      ball: '<circle cx="12" cy="12" r="9"></circle><path d="M12 3v18"></path><path d="M4.5 8h15"></path><path d="M4.5 16h15"></path>',
+      school: '<path d="m3 10 9-7 9 7"></path><path d="M5 10v10h14V10"></path><path d="M9 20v-6h6v6"></path>'
+    };
+
+    const state = {
+      index: 0,
+      score: 0,
+      answered: false
+    };
+
+    const scoreText = document.querySelector("#scoreText");
+    const barFill = document.querySelector("#barFill");
+    const progressLabel = document.querySelector("#progressLabel");
+    const questionSvg = document.querySelector("#questionSvg");
+    const questionText = document.querySelector("#questionText");
+    const answers = document.querySelector("#answers");
+    const feedback = document.querySelector("#feedback");
+    const nextBtn = document.querySelector("#nextBtn");
+    const quizCard = document.querySelector("#quizCard");
+    const resultScreen = document.querySelector("#resultScreen");
+    const finalScore = document.querySelector("#finalScore");
+    const resultTitle = document.querySelector("#resultTitle");
+    const resultNote = document.querySelector("#resultNote");
+
+    init();
+
+    function init() {
+      renderQuestion();
+      nextBtn.addEventListener("click", nextQuestion);
+      document.querySelector("#restartBtn").addEventListener("click", restartQuiz);
+      document.querySelector("#playAgain").addEventListener("click", restartQuiz);
+    }
+
+    function renderQuestion() {
+      const item = questions[state.index];
+      state.answered = false;
+      questionSvg.innerHTML = icons[item.icon];
+      questionText.textContent = item.question;
+      feedback.textContent = "Pick an option to check your answer.";
+      nextBtn.disabled = true;
+      progressLabel.textContent = `Question ${state.index + 1} / ${questions.length}`;
+      barFill.style.width = `${(state.index / questions.length) * 100}%`;
+      scoreText.textContent = state.score;
+
+      answers.innerHTML = "";
+      item.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer";
+        button.innerHTML = `<span class="letter">${String.fromCharCode(65 + index)}</span><span>${escapeHtml(option)}</span>`;
+        button.addEventListener("click", () => chooseAnswer(index));
+        answers.appendChild(button);
+      });
+    }
+
+    function chooseAnswer(index) {
+      if (state.answered) return;
+      state.answered = true;
+      const item = questions[state.index];
+      const buttons = [...answers.children];
+
+      buttons.forEach((button, buttonIndex) => {
+        button.disabled = true;
+        if (buttonIndex === item.answer) button.classList.add("correct");
+        if (buttonIndex === index && index !== item.answer) button.classList.add("wrong");
+      });
+
+      if (index === item.answer) {
+        state.score += 1;
+        scoreText.textContent = state.score;
+        feedback.textContent = `Correct! ${item.explain}`;
+      } else {
+        feedback.textContent = `Not quite. ${item.explain}`;
+      }
+
+      nextBtn.disabled = false;
+      nextBtn.textContent = state.index === questions.length - 1 ? "Show Score" : "Next";
+    }
+
+    function nextQuestion() {
+      if (!state.answered) return;
+      if (state.index === questions.length - 1) {
+        showResult();
+        return;
+      }
+
+      state.index += 1;
+      renderQuestion();
+    }
+
+    function showResult() {
+      quizCard.classList.add("hidden");
+      resultScreen.classList.add("show");
+      barFill.style.width = "100%";
+      progressLabel.textContent = "Quiz complete";
+      finalScore.textContent = state.score;
+      scoreText.textContent = state.score;
+
+      if (state.score >= 8) {
+        resultTitle.textContent = "Road Safety Star";
+        resultNote.textContent = "Excellent work. You know the key traffic rules and safe habits.";
+      } else if (state.score >= 5) {
+        resultTitle.textContent = "Good Effort";
+        resultNote.textContent = "Nice job. Review the feedback and try again to become even safer.";
+      } else {
+        resultTitle.textContent = "Keep Practicing";
+        resultNote.textContent = "Road safety takes practice. Try again and read each explanation carefully.";
+      }
+    }
+
+    function restartQuiz() {
+      state.index = 0;
+      state.score = 0;
+      state.answered = false;
+      quizCard.classList.remove("hidden");
+      resultScreen.classList.remove("show");
+      nextBtn.textContent = "Next";
+      renderQuestion();
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+  </script>
+</body>
+</html>

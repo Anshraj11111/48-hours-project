@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traffic Light Simulator</title>
+  <style>
+    :root {
+      --bg: #f7fcff;
+      --surface: #ffffff;
+      --text: #111e35;
+      --muted: #51627a;
+      --red: #ff4c67;
+      --yellow: #ffd94d;
+      --green: #42db96;
+      --shadow: 0 22px 50px rgba(17, 30, 54, 0.12);
+      --radius: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      background: radial-gradient(circle at top left, rgba(66, 219, 150, 0.16), transparent 20%),
+                  radial-gradient(circle at bottom right, rgba(255, 76, 103, 0.14), transparent 20%),
+                  linear-gradient(180deg, #f4fbff 0%, #eff7ff 100%);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      gap: 18px;
+      min-height: 100vh;
+    }
+
+    .hero {
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.95);
+      border: 2px solid rgba(17, 30, 54, 0.08);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-title h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+    }
+
+    .hero-title p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 48rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.9);
+      border: 2px solid rgba(66, 219, 150, 0.2);
+      font-weight: 800;
+      color: var(--text);
+      box-shadow: 0 12px 22px rgba(66, 219, 150, 0.12);
+    }
+
+    .badge span {
+      display: inline-flex;
+      width: 44px;
+      height: 44px;
+      justify-content: center;
+      align-items: center;
+      border-radius: 16px;
+      background: rgba(255, 217, 77, 0.24);
+      color: #7a5a08;
+      font-size: 1.25rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border-radius: 24px;
+      background: var(--surface);
+      border: 2px solid rgba(17, 30, 54, 0.08);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .card strong {
+      font-size: clamp(1.7rem, 3vw, 2.3rem);
+      line-height: 1;
+      margin: 0;
+    }
+
+    .card span {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .simulator-panel,
+    .control-panel {
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.96);
+      border: 2px solid rgba(17, 30, 54, 0.08);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .simulator-panel h2,
+    .control-panel h2 {
+      margin: 0 0 16px;
+      font-size: clamp(1.5rem, 3vw, 1.95rem);
+    }
+
+    .traffic-light {
+      width: min(280px, 100%);
+      margin: 0 auto;
+      padding: 20px;
+      border-radius: 42px;
+      background: radial-gradient(circle at top, rgba(17, 30, 54, 0.08), transparent 45%);
+      border: 4px solid rgba(17, 30, 54, 0.12);
+      display: grid;
+      gap: 20px;
+      justify-items: center;
+    }
+
+    .light {
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      background: #a9b7c7;
+      box-shadow: inset 0 0 0 8px rgba(255,255,255,0.2);
+      transition: background 0.35s ease, transform 0.25s ease, box-shadow 0.35s ease;
+    }
+
+    .light.active {
+      transform: scale(1.05);
+      box-shadow: 0 0 40px rgba(255,255,255,0.45);
+    }
+
+    .light.red.active {
+      background: radial-gradient(circle at center, #ff9bac, var(--red));
+    }
+
+    .light.yellow.active {
+      background: radial-gradient(circle at center, #fff1b8, var(--yellow));
+    }
+
+    .light.green.active {
+      background: radial-gradient(circle at center, #b8ffdf, var(--green));
+    }
+
+    .timer-card {
+      display: grid;
+      gap: 12px;
+      align-items: center;
+      justify-items: center;
+      padding: 20px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.95);
+      border: 2px dashed rgba(17, 30, 54, 0.12);
+    }
+
+    .timer-card strong {
+      font-size: clamp(2.3rem, 4vw, 3.2rem);
+      margin: 0;
+    }
+
+    .timer-card span {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .progress {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(17, 30, 54, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--yellow), var(--green));
+      transition: width 0.4s ease;
+    }
+
+    .control-panel .row {
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      font-weight: 800;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    input[type='number'] {
+      width: 100%;
+      min-height: 58px;
+      border-radius: 18px;
+      border: 2px solid rgba(17, 30, 54, 0.12);
+      padding: 14px 16px;
+      background: #f7fbff;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input[type='number']:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(74, 144, 255, 0.14);
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .big-button {
+      min-height: 64px;
+      border-radius: 20px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #fff;
+      transition: transform 0.16s ease;
+      box-shadow: 0 18px 30px rgba(17, 30, 54, 0.16);
+    }
+
+    .big-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .start-btn { background: linear-gradient(135deg, var(--green), #2fae87); }
+    .stop-btn { background: linear-gradient(135deg, var(--yellow), #ffb14d); color: var(--text); }
+    .reset-btn { background: linear-gradient(135deg, var(--red), #ff7a92); }
+
+    .note {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .footer-note {
+      text-align: center;
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.9);
+      border: 1px dashed rgba(74, 144, 255, 0.25);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 900px) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .hero-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .control-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div class="hero-top">
+        <div class="hero-title">
+          <h1>Traffic Light Simulator</h1>
+          <p>Watch the red/yellow/green lights change automatically with timer logic, designed for class 6–8 students.</p>
+        </div>
+        <div class="badge"><span>🚦</span>Best for Class 6–8</div>
+      </div>
+
+      <div class="stats">
+        <article class="card">
+          <strong id="currentPhase">Red</strong>
+          <span>Current signal</span>
+        </article>
+        <article class="card">
+          <strong id="timeLeft">10</strong>
+          <span>Seconds left</span>
+        </article>
+        <article class="card">
+          <strong id="cycleCount">0</strong>
+          <span>Completed cycles</span>
+        </article>
+        <article class="card">
+          <strong id="speedLabel">Normal</strong>
+          <span>Speed mode</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="layout">
+      <section class="simulator-panel">
+        <h2>Traffic light</h2>
+        <div class="traffic-light" aria-label="Animated traffic light">
+          <div class="light red" id="redLight"></div>
+          <div class="light yellow" id="yellowLight"></div>
+          <div class="light green" id="greenLight"></div>
+        </div>
+
+        <div class="timer-card">
+          <strong id="phaseText">Stop</strong>
+          <span>Light will change in</span>
+          <strong id="countdown">10</strong>
+          <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+        </div>
+      </section>
+
+      <section class="control-panel">
+        <h2>Controls</h2>
+        <div class="row">
+          <label>
+            Red duration (sec)
+            <input id="redDuration" type="number" min="3" max="30" value="10" />
+          </label>
+          <label>
+            Yellow duration (sec)
+            <input id="yellowDuration" type="number" min="2" max="10" value="3" />
+          </label>
+          <label>
+            Green duration (sec)
+            <input id="greenDuration" type="number" min="5" max="30" value="8" />
+          </label>
+        </div>
+
+        <div class="control-row">
+          <button class="big-button start-btn" id="startBtn">Start</button>
+          <button class="big-button stop-btn" id="stopBtn">Stop</button>
+          <button class="big-button reset-btn" id="resetBtn">Reset</button>
+        </div>
+
+        <p class="note">Tap Start to run the light cycle. Stop pauses the timer. Reset returns to red and clears cycles.</p>
+      </section>
+    </section>
+
+    <p class="footer-note">This simulator works entirely offline in the browser with no backend or setup required.</p>
+  </main>
+
+  <script>
+    const redLight = document.getElementById('redLight');
+    const yellowLight = document.getElementById('yellowLight');
+    const greenLight = document.getElementById('greenLight');
+    const currentPhase = document.getElementById('currentPhase');
+    const timeLeft = document.getElementById('timeLeft');
+    const cycleCount = document.getElementById('cycleCount');
+    const speedLabel = document.getElementById('speedLabel');
+    const phaseText = document.getElementById('phaseText');
+    const countdown = document.getElementById('countdown');
+    const progressBar = document.getElementById('progressBar');
+
+    const redInput = document.getElementById('redDuration');
+    const yellowInput = document.getElementById('yellowDuration');
+    const greenInput = document.getElementById('greenDuration');
+
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const phases = ['red', 'green', 'yellow'];
+    let state = {
+      activePhase: 'red',
+      remaining: 10,
+      running: false,
+      timerId: null,
+      cycles: 0,
+      speed: 1
+    };
+
+    startBtn.addEventListener('click', startTraffic);
+    stopBtn.addEventListener('click', stopTraffic);
+    resetBtn.addEventListener('click', resetTraffic);
+    redInput.addEventListener('change', updateDurations);
+    yellowInput.addEventListener('change', updateDurations);
+    greenInput.addEventListener('change', updateDurations);
+
+    function startTraffic() {
+      if (state.running) return;
+      state.running = true;
+      state.speed = 1;
+      speedLabel.textContent = 'Normal';
+      runTick();
+      state.timerId = setInterval(runTick, 1000);
+    }
+
+    function stopTraffic() {
+      state.running = false;
+      speedLabel.textContent = 'Paused';
+      clearInterval(state.timerId);
+    }
+
+    function resetTraffic() {
+      stopTraffic();
+      state.activePhase = 'red';
+      state.remaining = Number(redInput.value) || 10;
+      state.cycles = 0;
+      updateUI();
+    }
+
+    function runTick() {
+      if (!state.running) return;
+      if (state.remaining <= 0) {
+        nextPhase();
+      } else {
+        state.remaining -= 1;
+      }
+      updateUI();
+    }
+
+    function nextPhase() {
+      const currentIndex = phases.indexOf(state.activePhase);
+      const nextIndex = (currentIndex + 1) % phases.length;
+      state.activePhase = phases[nextIndex];
+      state.remaining = getPhaseDuration(state.activePhase);
+      if (state.activePhase === 'red') {
+        state.cycles += 1;
+      }
+    }
+
+    function getPhaseDuration(phase) {
+      const valueMap = {
+        red: Number(redInput.value) || 10,
+        yellow: Number(yellowInput.value) || 3,
+        green: Number(greenInput.value) || 8
+      };
+      return Math.max(1, valueMap[phase]);
+    }
+
+    function updateDurations() {
+      if (state.activePhase === 'red') state.remaining = getPhaseDuration('red');
+      if (state.activePhase === 'yellow') state.remaining = getPhaseDuration('yellow');
+      if (state.activePhase === 'green') state.remaining = getPhaseDuration('green');
+      updateUI();
+    }
+
+    function updateUI() {
+      const duration = getPhaseDuration(state.activePhase);
+      const percent = Math.round(((duration - state.remaining) / duration) * 100);
+      currentPhase.textContent = state.activePhase.charAt(0).toUpperCase() + state.activePhase.slice(1);
+      timeLeft.textContent = String(state.remaining);
+      cycleCount.textContent = state.cycles;
+      phaseText.textContent = state.activePhase === 'red' ? 'Stop' : state.activePhase === 'yellow' ? 'Ready' : 'Go';
+      countdown.textContent = String(state.remaining);
+      progressBar.style.width = `${percent}%`;
+      updateLights();
+    }
+
+    function updateLights() {
+      redLight.classList.toggle('active', state.activePhase === 'red');
+      yellowLight.classList.toggle('active', state.activePhase === 'yellow');
+      greenLight.classList.toggle('active', state.activePhase === 'green');
+    }
+
+    resetTraffic();
+  </script>
+</body>
+</html>

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lost Pet Poster Generator</title>
+  <style>
+    :root {
+      --bg: #fffaf4;
+      --surface: #ffffff;
+      --text: #17233f;
+      --muted: #61708d;
+      --blue: #3f95ff;
+      --green: #36c98b;
+      --pink: #ff6fae;
+      --yellow: #ffd15c;
+      --orange: #ff9348;
+      --poster: #ff6fae;
+      --shadow: 0 20px 45px rgba(23, 35, 63, 0.14);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255, 111, 174, 0.22), transparent 24%),
+        radial-gradient(circle at bottom right, rgba(63, 149, 255, 0.22), transparent 24%),
+        linear-gradient(180deg, #fffdf9 0%, #fff1dd 100%);
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1180px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+    }
+
+    .hero, .panel, .poster-shell, .footer {
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid rgba(23, 35, 63, 0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.35rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      font-weight: 700;
+    }
+
+    .badge {
+      min-height: 58px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: #eafff5;
+      border: 3px solid rgba(54, 201, 139, 0.28);
+      display: inline-flex;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 20px;
+      display: grid;
+      gap: 15px;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-weight: 900;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 3px solid rgba(23, 35, 63, 0.12);
+      border-radius: 18px;
+      padding: 14px 15px;
+      min-height: 56px;
+      background: #f8fbff;
+      color: var(--text);
+      outline: none;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--blue);
+      background: #ffffff;
+    }
+
+    .color-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .swatch {
+      min-height: 52px;
+      border-radius: 18px;
+      border: 4px solid transparent;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+    }
+
+    .swatch.active {
+      border-color: #17233f;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .primary, .secondary {
+      min-height: 66px;
+      border-radius: 20px;
+      color: #fff;
+      font-weight: 950;
+      font-size: 1.12rem;
+      box-shadow: 0 14px 24px rgba(23, 35, 63, 0.14);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #287cff, #36c98b);
+    }
+
+    .secondary {
+      background: linear-gradient(135deg, #ff6fae, #ff9348);
+    }
+
+    .poster-shell {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .poster-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .poster-actions h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .mini-btn {
+      min-height: 52px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: #17233f;
+      color: #fff;
+      font-weight: 950;
+    }
+
+    .poster {
+      background: #fff;
+      border: 8px solid var(--poster);
+      border-radius: 16px;
+      min-height: 680px;
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+      text-align: center;
+    }
+
+    .poster-alert {
+      margin: 0;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--poster);
+      color: #fff;
+      font-size: clamp(2rem, 6vw, 4.4rem);
+      line-height: 0.95;
+      font-weight: 950;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .pet-frame {
+      border-radius: 18px;
+      min-height: 210px;
+      border: 4px dashed rgba(23, 35, 63, 0.2);
+      background:
+        linear-gradient(135deg, rgba(255, 209, 92, 0.22), rgba(63, 149, 255, 0.16));
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+
+    .pet-icon {
+      width: 150px;
+      height: 150px;
+      border-radius: 42px;
+      display: grid;
+      place-items: center;
+      background: var(--poster);
+      color: #fff;
+      font-size: 4.6rem;
+      font-weight: 950;
+      box-shadow: 0 14px 28px rgba(23, 35, 63, 0.16);
+    }
+
+    .pet-name {
+      margin: 0;
+      font-size: clamp(2.1rem, 6vw, 4rem);
+      line-height: 1;
+      font-weight: 950;
+      letter-spacing: 0;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .detail {
+      min-height: 82px;
+      padding: 12px;
+      border-radius: 16px;
+      background: #f7fbff;
+      border: 3px solid rgba(23, 35, 63, 0.08);
+      display: grid;
+      place-items: center;
+    }
+
+    .detail strong {
+      display: block;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-transform: uppercase;
+    }
+
+    .detail span {
+      display: block;
+      margin-top: 4px;
+      color: var(--text);
+      font-weight: 950;
+      font-size: 1.05rem;
+      overflow-wrap: anywhere;
+    }
+
+    .poster-desc {
+      margin: 0;
+      padding: 16px;
+      border-radius: 16px;
+      background: #fff8df;
+      color: var(--text);
+      font-weight: 800;
+      font-size: clamp(1.08rem, 2.5vw, 1.35rem);
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .contact-box {
+      margin: 0;
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--poster);
+      color: #fff;
+      font-weight: 950;
+      font-size: clamp(1.2rem, 3vw, 1.7rem);
+      overflow-wrap: anywhere;
+    }
+
+    .footer {
+      padding: 16px 18px;
+      color: var(--muted);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer strong {
+      color: var(--text);
+      font-weight: 950;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        padding: 12px;
+      }
+
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .form-grid, .button-row, .details {
+        grid-template-columns: 1fr;
+      }
+
+      .color-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .poster {
+        min-height: 620px;
+        padding: 14px;
+      }
+
+      .badge {
+        white-space: normal;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .hero, .panel, .footer, .poster-actions {
+        display: none;
+      }
+
+      .app {
+        display: block;
+        padding: 0;
+        width: 100%;
+      }
+
+      .main-grid {
+        display: block;
+      }
+
+      .poster-shell {
+        box-shadow: none;
+        border: 0;
+        padding: 0;
+      }
+
+      .poster {
+        min-height: 100vh;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero" aria-labelledby="appTitle">
+      <div>
+        <h1 id="appTitle">Lost Pet Poster Generator</h1>
+        <p>Fill pet details and create a bright poster that is ready to print or show.</p>
+      </div>
+      <div class="badge" aria-label="Best for Class 6 to 9">Best for Class 6-9</div>
+    </section>
+
+    <section class="main-grid">
+      <section class="panel">
+        <h2>Pet Details</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="petName">Pet Name</label>
+            <input id="petName" type="text" maxlength="28" value="Milo" />
+          </div>
+
+          <div class="field">
+            <label for="petType">Pet Type</label>
+            <select id="petType">
+              <option>Dog</option>
+              <option>Cat</option>
+              <option>Bird</option>
+              <option>Rabbit</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="petColor">Color</label>
+            <input id="petColor" type="text" maxlength="32" value="Brown and white" />
+          </div>
+
+          <div class="field">
+            <label for="lastSeen">Last Seen</label>
+            <input id="lastSeen" type="text" maxlength="44" value="Near the school gate" />
+          </div>
+
+          <div class="field wide">
+            <label for="description">Description</label>
+            <textarea id="description" maxlength="180">Friendly, small, wearing a blue collar. Please do not chase.</textarea>
+          </div>
+
+          <div class="field wide">
+            <label for="contact">Contact</label>
+            <input id="contact" type="text" maxlength="54" value="Call: 98765 43210" />
+          </div>
+
+          <div class="field wide">
+            <label>Poster Color</label>
+            <div class="color-row" id="colorRow">
+              <button class="swatch active" type="button" data-color="#ff6fae" style="background:#ff6fae" aria-label="Pink poster color"></button>
+              <button class="swatch" type="button" data-color="#3f95ff" style="background:#3f95ff" aria-label="Blue poster color"></button>
+              <button class="swatch" type="button" data-color="#36c98b" style="background:#36c98b" aria-label="Green poster color"></button>
+              <button class="swatch" type="button" data-color="#ff9348" style="background:#ff9348" aria-label="Orange poster color"></button>
+              <button class="swatch" type="button" data-color="#7a6cff" style="background:#7a6cff" aria-label="Purple poster color"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button class="primary" id="sampleBtn" type="button">Use Sample</button>
+          <button class="secondary" id="clearBtn" type="button">Clear Form</button>
+        </div>
+      </section>
+
+      <section class="poster-shell">
+        <div class="poster-actions">
+          <h2>Poster Preview</h2>
+          <button class="mini-btn" id="printBtn" type="button">Print Poster</button>
+        </div>
+
+        <article class="poster" id="poster">
+          <p class="poster-alert">Lost Pet</p>
+          <div class="pet-frame">
+            <div class="pet-icon" id="posterIcon">D</div>
+          </div>
+          <h2 class="pet-name" id="posterName">Milo</h2>
+          <div class="details">
+            <div class="detail">
+              <div>
+                <strong>Type</strong>
+                <span id="posterType">Dog</span>
+              </div>
+            </div>
+            <div class="detail">
+              <div>
+                <strong>Color</strong>
+                <span id="posterColor">Brown and white</span>
+              </div>
+            </div>
+            <div class="detail">
+              <div>
+                <strong>Last Seen</strong>
+                <span id="posterSeen">Near the school gate</span>
+              </div>
+            </div>
+          </div>
+          <p class="poster-desc" id="posterDesc">Friendly, small, wearing a blue collar. Please do not chase.</p>
+          <p class="contact-box" id="posterContact">Call: 98765 43210</p>
+        </article>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <strong>Private and offline.</strong>
+      <span>No login, no uploads, and everything stays in this browser.</span>
+    </footer>
+  </main>
+
+  <script>
+    const petName = document.getElementById("petName");
+    const petType = document.getElementById("petType");
+    const petColor = document.getElementById("petColor");
+    const lastSeen = document.getElementById("lastSeen");
+    const description = document.getElementById("description");
+    const contact = document.getElementById("contact");
+    const colorRow = document.getElementById("colorRow");
+    const sampleBtn = document.getElementById("sampleBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const printBtn = document.getElementById("printBtn");
+    const posterIcon = document.getElementById("posterIcon");
+    const posterName = document.getElementById("posterName");
+    const posterType = document.getElementById("posterType");
+    const posterColor = document.getElementById("posterColor");
+    const posterSeen = document.getElementById("posterSeen");
+    const posterDesc = document.getElementById("posterDesc");
+    const posterContact = document.getElementById("posterContact");
+
+    const iconLetters = {
+      Dog: "D",
+      Cat: "C",
+      Bird: "B",
+      Rabbit: "R",
+      Other: "P"
+    };
+
+    function safeValue(input, fallback) {
+      return input.value.trim() || fallback;
+    }
+
+    function updatePoster() {
+      const type = petType.value;
+      posterIcon.textContent = iconLetters[type] || "P";
+      posterName.textContent = safeValue(petName, "Pet Name");
+      posterType.textContent = type;
+      posterColor.textContent = safeValue(petColor, "Pet color");
+      posterSeen.textContent = safeValue(lastSeen, "Last seen place");
+      posterDesc.textContent = safeValue(description, "Add a short description of the pet.");
+      posterContact.textContent = safeValue(contact, "Add contact details");
+    }
+
+    function setPosterColor(color) {
+      document.documentElement.style.setProperty("--poster", color);
+      document.querySelectorAll(".swatch").forEach(button => {
+        button.classList.toggle("active", button.dataset.color === color);
+      });
+    }
+
+    [petName, petType, petColor, lastSeen, description, contact].forEach(input => {
+      input.addEventListener("input", updatePoster);
+      input.addEventListener("change", updatePoster);
+    });
+
+    colorRow.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      setPosterColor(button.dataset.color);
+    });
+
+    sampleBtn.addEventListener("click", () => {
+      petName.value = "Milo";
+      petType.value = "Dog";
+      petColor.value = "Brown and white";
+      lastSeen.value = "Near the school gate";
+      description.value = "Friendly, small, wearing a blue collar. Please do not chase.";
+      contact.value = "Call: 98765 43210";
+      setPosterColor("#ff6fae");
+      updatePoster();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      petName.value = "";
+      petType.value = "Dog";
+      petColor.value = "";
+      lastSeen.value = "";
+      description.value = "";
+      contact.value = "";
+      updatePoster();
+    });
+
+    printBtn.addEventListener("click", () => window.print());
+    updatePoster();
+  </script>
+</body>
+</html>

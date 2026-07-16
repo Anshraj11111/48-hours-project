@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>City Problem Idea Board</title>
+  <style>
+    :root {
+      --bg: #f7fbff;
+      --surface: #ffffff;
+      --text: #17233f;
+      --muted: #60718f;
+      --blue: #3f95ff;
+      --green: #36c98b;
+      --pink: #ff6fae;
+      --yellow: #ffd15c;
+      --orange: #ff9348;
+      --purple: #7a6cff;
+      --shadow: 0 20px 45px rgba(23, 35, 63, 0.13);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(63, 149, 255, 0.22), transparent 24%),
+        radial-gradient(circle at bottom right, rgba(54, 201, 139, 0.20), transparent 24%),
+        linear-gradient(180deg, #fbfdff 0%, #eef8ff 100%);
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1160px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+    }
+
+    .hero, .panel, .idea-card, .footer {
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid rgba(23, 35, 63, 0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.35rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      font-weight: 700;
+    }
+
+    .badge {
+      min-height: 58px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: #fff5ce;
+      border: 3px solid rgba(255, 209, 92, 0.48);
+      display: inline-flex;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: 900;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 3px solid rgba(23, 35, 63, 0.12);
+      border-radius: 18px;
+      padding: 14px 15px;
+      min-height: 56px;
+      background: #f8fbff;
+      color: var(--text);
+      outline: none;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--blue);
+      background: #ffffff;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .primary, .secondary {
+      min-height: 68px;
+      border-radius: 20px;
+      color: #fff;
+      font-weight: 950;
+      font-size: 1.12rem;
+      box-shadow: 0 14px 24px rgba(23, 35, 63, 0.14);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #287cff, #36c98b);
+    }
+
+    .secondary {
+      background: linear-gradient(135deg, #ff6fae, #ff9348);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      min-height: 86px;
+      border-radius: 18px;
+      padding: 12px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: #f7fbff;
+      border: 3px solid rgba(23, 35, 63, 0.07);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.9rem;
+      line-height: 1;
+      font-weight: 950;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 850;
+    }
+
+    .board-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .small-btn {
+      min-height: 54px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: #17233f;
+      color: #fff;
+      font-weight: 950;
+    }
+
+    .ideas {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .idea-card {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      min-height: 238px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .idea-card::before {
+      content: "";
+      height: 9px;
+      background: var(--card-color);
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+    }
+
+    .tag {
+      width: fit-content;
+      margin-top: 4px;
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: var(--card-color);
+      color: #fff;
+      font-weight: 950;
+      font-size: 0.9rem;
+    }
+
+    .idea-card h3 {
+      margin: 0;
+      font-size: clamp(1.25rem, 3vw, 1.65rem);
+      line-height: 1.1;
+    }
+
+    .idea-card p {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 750;
+      line-height: 1.4;
+    }
+
+    .vote-btn {
+      min-height: 50px;
+      border-radius: 16px;
+      background: #fff5ce;
+      color: #7c5500;
+      font-weight: 950;
+      border: 3px solid rgba(255, 209, 92, 0.46);
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      min-height: 240px;
+      border: 3px dashed rgba(23, 35, 63, 0.16);
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 22px;
+      color: var(--muted);
+      font-weight: 800;
+      background: #f8fbff;
+    }
+
+    .empty strong {
+      display: block;
+      color: var(--text);
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+
+    .footer {
+      padding: 16px 18px;
+      color: var(--muted);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer strong {
+      color: var(--text);
+      font-weight: 950;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        padding: 12px;
+      }
+
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .button-row, .stats, .filter-row, .ideas {
+        grid-template-columns: 1fr;
+      }
+
+      .badge {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero" aria-labelledby="appTitle">
+      <div>
+        <h1 id="appTitle">City Problem Idea Board</h1>
+        <p>Collect city problems, suggest solutions, and vote for ideas students care about.</p>
+      </div>
+      <div class="badge" aria-label="Best for Class 8 to 12">Best for Class 8-12</div>
+    </section>
+
+    <section class="main-grid">
+      <form class="panel" id="ideaForm">
+        <h2>Add City Idea</h2>
+        <div class="field">
+          <label for="problemInput">City Problem</label>
+          <input id="problemInput" type="text" maxlength="70" placeholder="Unsafe crossing near school" required />
+        </div>
+
+        <div class="field">
+          <label for="categoryInput">Category</label>
+          <select id="categoryInput">
+            <option>Traffic</option>
+            <option>Cleanliness</option>
+            <option>Water</option>
+            <option>Safety</option>
+            <option>Parks</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="solutionInput">Possible Solution</label>
+          <textarea id="solutionInput" maxlength="180" placeholder="Add zebra crossing paint and a student crossing sign." required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="teamInput">Student / Team</label>
+          <input id="teamInput" type="text" maxlength="40" placeholder="Civic Club Team" />
+        </div>
+
+        <div class="button-row">
+          <button class="primary" type="submit">Add Idea</button>
+          <button class="secondary" id="sampleBtn" type="button">Use Sample</button>
+        </div>
+
+        <div class="stats" aria-label="Idea board stats">
+          <div class="stat">
+            <div>
+              <strong id="ideaCount">0</strong>
+              <span>Ideas</span>
+            </div>
+          </div>
+          <div class="stat">
+            <div>
+              <strong id="voteCount">0</strong>
+              <span>Votes</span>
+            </div>
+          </div>
+          <div class="stat">
+            <div>
+              <strong id="topCategory">-</strong>
+              <span>Top tag</span>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <section class="panel">
+        <div class="board-top">
+          <h2>Idea Cards</h2>
+          <span class="small-btn" id="statusLabel">Ready</span>
+        </div>
+
+        <div class="filter-row">
+          <select id="filterInput" aria-label="Filter ideas by category">
+            <option>All</option>
+            <option>Traffic</option>
+            <option>Cleanliness</option>
+            <option>Water</option>
+            <option>Safety</option>
+            <option>Parks</option>
+            <option>Other</option>
+          </select>
+          <button class="small-btn" id="clearBtn" type="button">Clear Board</button>
+        </div>
+
+        <div class="ideas" id="ideas"></div>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <strong>Student civic lab.</strong>
+      <span>Runs fully offline in one HTML file with no login or database.</span>
+    </footer>
+  </main>
+
+  <script>
+    const form = document.getElementById("ideaForm");
+    const problemInput = document.getElementById("problemInput");
+    const categoryInput = document.getElementById("categoryInput");
+    const solutionInput = document.getElementById("solutionInput");
+    const teamInput = document.getElementById("teamInput");
+    const sampleBtn = document.getElementById("sampleBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const filterInput = document.getElementById("filterInput");
+    const ideasWrap = document.getElementById("ideas");
+    const ideaCount = document.getElementById("ideaCount");
+    const voteCount = document.getElementById("voteCount");
+    const topCategory = document.getElementById("topCategory");
+    const statusLabel = document.getElementById("statusLabel");
+
+    const colors = {
+      Traffic: "#3f95ff",
+      Cleanliness: "#36c98b",
+      Water: "#15b8c7",
+      Safety: "#ff6fae",
+      Parks: "#7a6cff",
+      Other: "#ff9348"
+    };
+
+    let ideas = [
+      {
+        id: 1,
+        problem: "Dustbins are missing near the bus stop",
+        category: "Cleanliness",
+        solution: "Place two labeled bins and ask volunteers to check them after school.",
+        team: "Green Team",
+        votes: 2
+      },
+      {
+        id: 2,
+        problem: "Cars speed near the school crossing",
+        category: "Traffic",
+        solution: "Request speed bumps, bright crossing lines, and a warning board.",
+        team: "Road Safety Club",
+        votes: 3
+      }
+    ];
+    let nextId = 3;
+
+    function visibleIdeas() {
+      const filter = filterInput.value;
+      return ideas.filter(idea => filter === "All" || idea.category === filter);
+    }
+
+    function updateStats() {
+      const totalVotes = ideas.reduce((sum, idea) => sum + idea.votes, 0);
+      const categoryTotals = ideas.reduce((totals, idea) => {
+        totals[idea.category] = (totals[idea.category] || 0) + 1;
+        return totals;
+      }, {});
+      const top = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1])[0];
+      ideaCount.textContent = ideas.length;
+      voteCount.textContent = totalVotes;
+      topCategory.textContent = top ? top[0] : "-";
+      statusLabel.textContent = ideas.length === 1 ? "1 idea" : ideas.length + " ideas";
+    }
+
+    function renderIdeas() {
+      ideasWrap.innerHTML = "";
+      updateStats();
+
+      const list = visibleIdeas();
+      if (list.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.innerHTML = "<div><strong>No ideas here yet</strong>Add a city problem or change the category filter.</div>";
+        ideasWrap.appendChild(empty);
+        return;
+      }
+
+      list.forEach(idea => {
+        const card = document.createElement("article");
+        card.className = "idea-card";
+        card.style.setProperty("--card-color", colors[idea.category] || colors.Other);
+        card.innerHTML = `
+          <span class="tag">${idea.category}</span>
+          <h3>${idea.problem}</h3>
+          <p><strong>Idea:</strong> ${idea.solution}</p>
+          <p><strong>By:</strong> ${idea.team || "Student team"}</p>
+          <button class="vote-btn" type="button" data-id="${idea.id}">Vote for this idea (${idea.votes})</button>
+        `;
+        ideasWrap.appendChild(card);
+      });
+    }
+
+    function addIdea(event) {
+      event.preventDefault();
+      ideas.unshift({
+        id: nextId,
+        problem: problemInput.value.trim(),
+        category: categoryInput.value,
+        solution: solutionInput.value.trim(),
+        team: teamInput.value.trim(),
+        votes: 0
+      });
+      nextId += 1;
+      form.reset();
+      problemInput.focus();
+      renderIdeas();
+    }
+
+    form.addEventListener("submit", addIdea);
+    sampleBtn.addEventListener("click", () => {
+      problemInput.value = "Park lights are not working";
+      categoryInput.value = "Parks";
+      solutionInput.value = "List the broken lights and send a photo report to the local office.";
+      teamInput.value = "Class 9 Civic Group";
+      problemInput.focus();
+    });
+    clearBtn.addEventListener("click", () => {
+      ideas = [];
+      renderIdeas();
+    });
+    filterInput.addEventListener("change", renderIdeas);
+    ideasWrap.addEventListener("click", event => {
+      const button = event.target.closest("button[data-id]");
+      if (!button) return;
+      const idea = ideas.find(item => item.id === Number(button.dataset.id));
+      if (idea) idea.votes += 1;
+      renderIdeas();
+    });
+
+    renderIdeas();
+  </script>
+</body>
+</html>

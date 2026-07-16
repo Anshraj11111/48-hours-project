@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tree Planting Pledge Counter</title>
+  <style>
+    :root {
+      --bg: #fdf2f8;
+      --surface: #ffffff;
+      --text: #162c3d;
+      --muted: #5a6b88;
+      --pink: #ff5ca4;
+      --purple: #8252ff;
+      --blue: #3f8cff;
+      --green: #32c78f;
+      --yellow: #ffbf47;
+      --shadow: 0 18px 40px rgba(22, 44, 76, 0.14);
+      --radius: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      background: radial-gradient(circle at top left, rgba(255, 181, 236, 0.24), transparent 25%),
+                  radial-gradient(circle at bottom right, rgba(68, 171, 255, 0.18), transparent 22%),
+                  linear-gradient(180deg, #ffffff 0%, #f7f3ff 100%);
+      color: var(--text);
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero {
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(255, 92, 164, 0.18), rgba(130, 82, 255, 0.12));
+      padding: 26px 24px;
+      box-shadow: var(--shadow);
+      border: 2px solid rgba(130, 82, 255, 0.12);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .hero-title h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.02;
+    }
+
+    .hero-title p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 42rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: #ffffff;
+      border: 2px solid rgba(255, 92, 164, 0.18);
+      font-weight: 800;
+      color: var(--text);
+      box-shadow: 0 12px 24px rgba(255, 92, 164, 0.12);
+    }
+
+    .badge span {
+      display: inline-flex;
+      width: 46px;
+      height: 46px;
+      justify-content: center;
+      align-items: center;
+      border-radius: 16px;
+      font-size: 1.25rem;
+      background: rgba(255, 191, 71, 0.2);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border-radius: 26px;
+      padding: 20px;
+      background: var(--surface);
+      border: 2px solid rgba(22, 44, 76, 0.08);
+      box-shadow: var(--shadow);
+    }
+
+    .card strong {
+      display: block;
+      font-size: clamp(1.7rem, 3vw, 2.4rem);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .card span {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid rgba(22, 44, 76, 0.08);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.5rem, 3vw, 1.9rem);
+    }
+
+    .form-row {
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      font-weight: 800;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    input {
+      width: 100%;
+      min-height: 58px;
+      border-radius: 18px;
+      border: 2px solid rgba(22, 44, 76, 0.12);
+      background: #fbfbff;
+      padding: 14px 16px;
+      font-size: 1rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(63, 140, 255, 0.16);
+    }
+
+    .button-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .button-group button {
+      min-height: 62px;
+      border-radius: 18px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #fff;
+      transition: transform 0.18s ease;
+    }
+
+    .button-group button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      box-shadow: 0 18px 30px rgba(255, 92, 164, 0.24);
+    }
+
+    .secondary-btn {
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      box-shadow: 0 18px 30px rgba(50, 199, 143, 0.22);
+    }
+
+    .pill {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 191, 71, 0.2);
+      color: #aa6f00;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
+    .pledge-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .pledge-card {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 16px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #ffffff, #f7f3ff);
+      border: 2px solid rgba(22, 44, 76, 0.08);
+    }
+
+    .pledge-card strong {
+      font-size: 1.2rem;
+      display: block;
+    }
+
+    .pledge-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .pledge-actions button {
+      width: 48px;
+      height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 92, 164, 0.2);
+      background: rgba(255, 92, 164, 0.12);
+      color: #c72f72;
+      font-size: 1.2rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      border-radius: 24px;
+      border: 2px dashed rgba(22, 44, 76, 0.16);
+      color: var(--muted);
+      background: rgba(255,255,255,0.8);
+    }
+
+    .tip-card {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px dashed rgba(63, 140, 255, 0.3);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .hero-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .button-group {
+        grid-template-columns: 1fr;
+      }
+      .pledge-card {
+        grid-template-columns: 1fr auto;
+      }
+      .pledge-card .pledge-actions {
+        justify-self: end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero" aria-label="Tree planting pledge introduction">
+      <div class="hero-top">
+        <div class="hero-title">
+          <h1>Tree Planting Pledge Counter</h1>
+          <p>Kids can pledge the number of trees they will plant, add their name, and watch the total forest grow in a bright and friendly tracker.</p>
+        </div>
+        <div class="badge">
+          <span>🌳</span>
+          Best for Class 6–8 students
+        </div>
+      </div>
+      <div class="stats" aria-label="Pledge summary cards">
+        <article class="card">
+          <strong id="totalTrees">0</strong>
+          <span>Total trees pledged</span>
+        </article>
+        <article class="card">
+          <strong id="totalPledges">0</strong>
+          <span>Student pledges</span>
+        </article>
+        <article class="card">
+          <strong id="topPledge">0</strong>
+          <span>Top pledge</span>
+        </article>
+        <article class="card">
+          <strong id="averagePledge">0</strong>
+          <span>Average pledge</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <section class="panel" aria-label="Pledge form panel">
+        <h2>Add a pledge</h2>
+        <div class="form-row">
+          <label>
+            Your name
+            <input id="nameInput" type="text" maxlength="24" placeholder="Aisha" required />
+          </label>
+          <label>
+            Trees pledged
+            <input id="treesInput" type="number" min="1" max="1000" placeholder="5" required />
+          </label>
+          <div class="button-group">
+            <button class="primary-btn" id="saveBtn" type="button">Add pledge</button>
+            <button class="secondary-btn" id="clearBtn" type="button">Clear all</button>
+          </div>
+        </div>
+        <p class="tip-card">Pledges are saved in your browser and work offline. No login needed.</p>
+      </section>
+
+      <section class="panel" aria-label="Pledge list panel">
+        <h2>Recent pledges</h2>
+        <div class="pledge-list" id="pledgeList"></div>
+      </section>
+    </section>
+  </main>
+
+  <template id="emptyTemplate">
+    <div class="empty-state">
+      <strong>No pledges yet</strong>
+      <p>Add a student name and number of trees to start growing the pledge counter.</p>
+    </div>
+  </template>
+
+  <script>
+    const storageKey = 'treePledgeCounter.pledges';
+    const state = {
+      pledges: []
+    };
+
+    const totalTreesEl = document.getElementById('totalTrees');
+    const totalPledgesEl = document.getElementById('totalPledges');
+    const topPledgeEl = document.getElementById('topPledge');
+    const averagePledgeEl = document.getElementById('averagePledge');
+    const pledgeListEl = document.getElementById('pledgeList');
+    const nameInput = document.getElementById('nameInput');
+    const treesInput = document.getElementById('treesInput');
+    const saveBtn = document.getElementById('saveBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const emptyTemplate = document.getElementById('emptyTemplate').content;
+
+    document.addEventListener('DOMContentLoaded', init);
+
+    function init() {
+      state.pledges = loadPledges();
+      render();
+      saveBtn.addEventListener('click', handleSave);
+      clearBtn.addEventListener('click', handleClearAll);
+      nameInput.addEventListener('keydown', handleEnterKey);
+      treesInput.addEventListener('keydown', handleEnterKey);
+    }
+
+    function handleEnterKey(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        handleSave();
+      }
+    }
+
+    function handleSave() {
+      const name = nameInput.value.trim();
+      const trees = Number(treesInput.value);
+      if (!name || !trees || trees < 1) {
+        alert('Please enter a valid name and number of trees.');
+        return;
+      }
+
+      state.pledges.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        name,
+        trees,
+        timestamp: Date.now()
+      });
+
+      state.pledges.sort((a, b) => b.trees - a.trees || a.timestamp - b.timestamp);
+      savePledges();
+      render();
+      nameInput.value = '';
+      treesInput.value = '';
+      nameInput.focus();
+    }
+
+    function handleClearAll() {
+      if (!state.pledges.length) {
+        alert('No pledges to clear.');
+        return;
+      }
+      if (!confirm('Remove all pledges?')) return;
+      state.pledges = [];
+      savePledges();
+      render();
+    }
+
+    function render() {
+      updateSummary();
+      renderList();
+    }
+
+    function updateSummary() {
+      const totalPledges = state.pledges.length;
+      const totalTrees = state.pledges.reduce((sum, pledge) => sum + pledge.trees, 0);
+      const topPledge = state.pledges.length ? Math.max(...state.pledges.map(p => p.trees)) : 0;
+      const averagePledge = totalPledges ? Math.round(totalTrees / totalPledges) : 0;
+
+      totalTreesEl.textContent = totalTrees;
+      totalPledgesEl.textContent = totalPledges;
+      topPledgeEl.textContent = topPledge;
+      averagePledgeEl.textContent = averagePledge;
+    }
+
+    function renderList() {
+      pledgeListEl.innerHTML = '';
+      if (!state.pledges.length) {
+        pledgeListEl.appendChild(emptyTemplate.cloneNode(true));
+        return;
+      }
+
+      state.pledges.forEach(pledge => {
+        const card = document.createElement('article');
+        card.className = 'pledge-card';
+        card.innerHTML = `
+          <div>
+            <strong>${escapeHtml(pledge.name)}</strong>
+            <span>${pledge.trees} tree${pledge.trees === 1 ? '' : 's'} pledged</span>
+          </div>
+          <div>
+            <span class="pill">🌱</span>
+          </div>
+          <div class="pledge-actions">
+            <button type="button" aria-label="Delete pledge" data-delete="${pledge.id}">✕</button>
+          </div>
+        `;
+        pledgeListEl.appendChild(card);
+      });
+
+      pledgeListEl.querySelectorAll('[data-delete]').forEach(button => {
+        button.addEventListener('click', () => {
+          const id = button.dataset.delete;
+          state.pledges = state.pledges.filter(item => item.id !== id);
+          savePledges();
+          render();
+        });
+      });
+    }
+
+    function savePledges() {
+      localStorage.setItem(storageKey, JSON.stringify(state.pledges));
+    }
+
+    function loadPledges() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"]+/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;'
+      }[char] || char));
+    }
+  </script>
+</body>
+</html>

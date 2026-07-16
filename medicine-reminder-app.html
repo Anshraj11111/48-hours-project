@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicine Reminder App</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #5e6b82;
+      --paper: #ffffff;
+      --line: rgba(23, 32, 51, 0.14);
+      --blue: #35a7ff;
+      --green: #55d982;
+      --yellow: #ffd74f;
+      --pink: #ff6fa7;
+      --orange: #ff9d42;
+      --purple: #8978ff;
+      --red: #ff4f64;
+      --teal: #15c8b6;
+      --shadow: 0 18px 45px rgba(23, 32, 51, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 215, 79, 0.48), transparent 23rem),
+        radial-gradient(circle at 90% 20%, rgba(53, 167, 255, 0.35), transparent 24rem),
+        radial-gradient(circle at 70% 90%, rgba(85, 217, 130, 0.34), transparent 24rem),
+        linear-gradient(135deg, #f7fbff 0%, #fff7da 46%, #f0fff8 100%);
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      min-height: 100vh;
+      min-height: 100dvh;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 62px;
+      height: 62px;
+      border-radius: 19px;
+      display: grid;
+      place-items: center;
+      background: var(--yellow);
+      border: 4px solid var(--ink);
+      box-shadow: 8px 8px 0 rgba(23, 32, 51, 0.13);
+      flex: 0 0 auto;
+    }
+
+    svg {
+      width: 25px;
+      height: 25px;
+      stroke: currentColor;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .brand-mark svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.65rem, 5vw, 2.55rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: clamp(0.98rem, 2.8vw, 1.08rem);
+      font-weight: 800;
+    }
+
+    .clock-card {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 15px;
+      border-radius: 18px;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0 rgba(23, 32, 51, 0.13);
+      font-size: 1.18rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .status-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      min-height: 92px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-radius: 22px;
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 8px 8px 0 rgba(23, 32, 51, 0.1);
+    }
+
+    .stat-icon {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 17px;
+      border: 3px solid var(--ink);
+      color: #fff;
+      flex: 0 0 auto;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: clamp(1.35rem, 4vw, 1.85rem);
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-weight: 900;
+      font-size: 0.98rem;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(310px, 0.75fr);
+      gap: 16px;
+      align-items: start;
+      min-height: 0;
+    }
+
+    .panel {
+      border-radius: 24px;
+      border: 3px solid rgba(23, 32, 51, 0.15);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .list-panel {
+      min-height: 430px;
+      padding: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.35rem, 4vw, 1.95rem);
+      line-height: 1.05;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tab {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 3px solid rgba(23, 32, 51, 0.18);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 0.98rem;
+      font-weight: 900;
+    }
+
+    .filter-tab.active {
+      border-color: var(--ink);
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .reminder-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .reminder-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      min-height: 96px;
+      padding: 14px;
+      border-radius: 20px;
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 8px 8px 0 rgba(23, 32, 51, 0.11);
+    }
+
+    .pill-icon {
+      width: 60px;
+      height: 60px;
+      display: grid;
+      place-items: center;
+      border-radius: 20px;
+      border: 3px solid var(--ink);
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .reminder-card.done {
+      opacity: 0.76;
+    }
+
+    .reminder-card h3 {
+      margin-bottom: 8px;
+      font-size: clamp(1.22rem, 4vw, 1.58rem);
+      line-height: 1;
+      overflow-wrap: anywhere;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.98rem;
+      font-weight: 900;
+    }
+
+    .mini-pill {
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #eef5ff;
+      color: #2c3a4f;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 50px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      color: var(--ink);
+      background: #e5f3ff;
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 rgba(23, 32, 51, 0.12);
+    }
+
+    .icon-btn.good {
+      background: #dcffe9;
+    }
+
+    .icon-btn.danger {
+      background: #ffe1e8;
+    }
+
+    .empty-state {
+      min-height: 305px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      border: 3px dashed rgba(23, 32, 51, 0.3);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.56);
+    }
+
+    .empty-state strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: clamp(1.35rem, 5vw, 1.9rem);
+    }
+
+    .empty-state span {
+      display: block;
+      max-width: 31rem;
+      color: var(--muted);
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .form-panel {
+      position: sticky;
+      top: 14px;
+      padding: 16px;
+    }
+
+    .form-panel h2 {
+      margin-bottom: 14px;
+      font-size: 1.5rem;
+    }
+
+    form {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 56px;
+      padding: 10px 12px;
+      border: 3px solid rgba(23, 32, 51, 0.22);
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--ink);
+      outline: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(53, 167, 255, 0.18);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      min-height: 60px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 18px;
+      border: 3px solid var(--ink);
+      color: var(--ink);
+      font-size: 1.08rem;
+      font-weight: 900;
+      box-shadow: 6px 6px 0 rgba(23, 32, 51, 0.13);
+    }
+
+    .primary-btn {
+      background: var(--green);
+    }
+
+    .secondary-btn {
+      min-width: 60px;
+      background: #f1f4f8;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .message {
+      min-height: 26px;
+      margin-top: 12px;
+      color: #0d7a43;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .note {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: #fff4c2;
+      color: #685118;
+      font-size: 0.95rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .alert-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(15, 22, 36, 0.48);
+      backdrop-filter: blur(8px);
+    }
+
+    .alert-screen.show {
+      display: grid;
+    }
+
+    .alert-card {
+      width: min(540px, 100%);
+      padding: 22px;
+      border-radius: 26px;
+      border: 4px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 12px 12px 0 rgba(23, 32, 51, 0.18);
+      text-align: center;
+    }
+
+    .alert-icon {
+      width: 86px;
+      height: 86px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      border-radius: 27px;
+      border: 4px solid var(--ink);
+      background: var(--yellow);
+    }
+
+    .alert-card h2 {
+      font-size: clamp(1.7rem, 7vw, 2.5rem);
+      line-height: 1.05;
+      margin-bottom: 10px;
+    }
+
+    .alert-card p {
+      color: var(--muted);
+      font-size: 1.12rem;
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
+
+    .alert-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        padding: 14px;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .form-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .clock-card {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .status-row {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .filter-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .reminder-card {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+
+      .card-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+      }
+
+      .two-col,
+      .toolbar,
+      .alert-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="m10.5 20.5 10-10a4 4 0 0 0-5.7-5.7l-10 10a4 4 0 0 0 5.7 5.7Z"></path>
+            <path d="m8.5 10.5 5 5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Medicine Reminder</h1>
+          <p>Best for Class 7-10 students</p>
+        </div>
+      </div>
+      <div class="clock-card">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 7v5l3 2"></path>
+        </svg>
+        <span id="clockText">--:--</span>
+      </div>
+    </header>
+
+    <section class="status-row" aria-label="Reminder summary">
+      <article class="stat">
+        <div class="stat-icon" style="background: var(--blue);" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path>
+          </svg>
+        </div>
+        <div>
+          <strong id="totalCount">0</strong>
+          <span>Total</span>
+        </div>
+      </article>
+      <article class="stat">
+        <div class="stat-icon" style="background: var(--orange);" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 2v6"></path>
+            <path d="M18 2v6"></path>
+            <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+            <path d="M3 10h18"></path>
+          </svg>
+        </div>
+        <div>
+          <strong id="dueCount">0</strong>
+          <span>Due Today</span>
+        </div>
+      </article>
+      <article class="stat">
+        <div class="stat-icon" style="background: var(--green);" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="m20 6-11 11-5-5"></path>
+          </svg>
+        </div>
+        <div>
+          <strong id="takenCount">0</strong>
+          <span>Taken</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="workspace">
+      <section class="panel list-panel" aria-live="polite">
+        <div class="section-head">
+          <h2>Today's Medicines</h2>
+          <div class="filter-tabs" aria-label="Filter reminders">
+            <button class="filter-tab active" type="button" data-filter="all">All</button>
+            <button class="filter-tab" type="button" data-filter="upcoming">Soon</button>
+            <button class="filter-tab" type="button" data-filter="taken">Taken</button>
+          </div>
+        </div>
+        <div class="reminder-list" id="reminderList"></div>
+      </section>
+
+      <aside class="panel form-panel">
+        <h2 id="formTitle">Add Medicine</h2>
+        <form id="reminderForm">
+          <input type="hidden" id="editId">
+          <label>
+            Medicine Name
+            <input id="medicineName" maxlength="36" placeholder="Vitamin C" required>
+          </label>
+          <div class="two-col">
+            <label>
+              Time
+              <input id="medicineTime" type="time" required>
+            </label>
+            <label>
+              Color
+              <select id="medicineColor" required>
+                <option value="#35a7ff">Blue</option>
+                <option value="#55d982">Green</option>
+                <option value="#ff6fa7">Pink</option>
+                <option value="#ff9d42">Orange</option>
+                <option value="#8978ff">Purple</option>
+                <option value="#15c8b6">Teal</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            Dose
+            <input id="medicineDose" maxlength="28" placeholder="1 tablet after breakfast">
+          </label>
+          <label>
+            Repeat
+            <select id="repeatMode">
+              <option value="daily">Every day</option>
+              <option value="today">Today only</option>
+            </select>
+          </label>
+          <div class="button-row">
+            <button class="primary-btn" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+              <span id="saveText">Add Reminder</span>
+            </button>
+            <button class="secondary-btn" type="button" id="resetForm" title="Clear form" aria-label="Clear form">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 6 6 18"></path>
+                <path d="m6 6 12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </form>
+        <div class="toolbar">
+          <button class="secondary-btn" type="button" id="loadSample">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 6v6l4 2"></path>
+              <circle cx="12" cy="12" r="9"></circle>
+            </svg>
+            Sample
+          </button>
+          <button class="secondary-btn" type="button" id="clearAll">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18"></path>
+              <path d="M8 6V4h8v2"></path>
+              <path d="m19 6-1 14H6L5 6"></path>
+            </svg>
+            Clear
+          </button>
+        </div>
+        <div class="message" id="message"></div>
+        <p class="note">Keep this page open for alerts. Your reminders stay saved on this device and work offline in this browser.</p>
+      </aside>
+    </section>
+  </main>
+
+  <section class="alert-screen" id="alertScreen" role="dialog" aria-modal="true" aria-labelledby="alertTitle">
+    <div class="alert-card">
+      <div class="alert-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M10.3 21H5a2 2 0 0 1-2-2v-5.3a2 2 0 0 1 .6-1.4l8.7-8.7a4 4 0 0 1 5.7 5.7l-8.7 8.7A2 2 0 0 1 10.3 21Z"></path>
+          <path d="m14 7 3 3"></path>
+        </svg>
+      </div>
+      <h2 id="alertTitle">Medicine Time</h2>
+      <p id="alertDetails">Take your medicine now.</p>
+      <div class="alert-actions">
+        <button class="primary-btn" type="button" id="alertTaken">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m20 6-11 11-5-5"></path>
+          </svg>
+          Taken
+        </button>
+        <button class="secondary-btn" type="button" id="alertLater">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 6v6l4 2"></path>
+            <circle cx="12" cy="12" r="9"></circle>
+          </svg>
+          Later
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <template id="emptyTemplate">
+    <div class="empty-state">
+      <div>
+        <strong>No reminders yet</strong>
+        <span>Add medicine name, time, and dose using the form. Alerts appear while this page is open.</span>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    const storageKey = "medicineReminderApp.reminders";
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+    const timeFormatter = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" });
+    const clockFormatter = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit", second: "2-digit" });
+
+    const state = {
+      reminders: loadReminders(),
+      filter: "all",
+      activeAlertId: "",
+      lastAlertMinute: ""
+    };
+
+    const clockText = document.querySelector("#clockText");
+    const totalCount = document.querySelector("#totalCount");
+    const dueCount = document.querySelector("#dueCount");
+    const takenCount = document.querySelector("#takenCount");
+    const reminderList = document.querySelector("#reminderList");
+    const reminderForm = document.querySelector("#reminderForm");
+    const formTitle = document.querySelector("#formTitle");
+    const saveText = document.querySelector("#saveText");
+    const editId = document.querySelector("#editId");
+    const medicineName = document.querySelector("#medicineName");
+    const medicineTime = document.querySelector("#medicineTime");
+    const medicineDose = document.querySelector("#medicineDose");
+    const medicineColor = document.querySelector("#medicineColor");
+    const repeatMode = document.querySelector("#repeatMode");
+    const message = document.querySelector("#message");
+    const emptyTemplate = document.querySelector("#emptyTemplate");
+    const alertScreen = document.querySelector("#alertScreen");
+    const alertTitle = document.querySelector("#alertTitle");
+    const alertDetails = document.querySelector("#alertDetails");
+
+    init();
+
+    function init() {
+      setDefaultTime();
+      render();
+      updateClock();
+      checkAlerts();
+
+      reminderForm.addEventListener("submit", saveReminder);
+      document.querySelector("#resetForm").addEventListener("click", clearForm);
+      document.querySelector("#loadSample").addEventListener("click", loadSample);
+      document.querySelector("#clearAll").addEventListener("click", clearAll);
+      document.querySelector("#alertTaken").addEventListener("click", markActiveAlertTaken);
+      document.querySelector("#alertLater").addEventListener("click", closeAlert);
+
+      document.querySelectorAll("[data-filter]").forEach(button => {
+        button.addEventListener("click", () => {
+          state.filter = button.dataset.filter;
+          render();
+        });
+      });
+
+      setInterval(updateClock, 1000);
+      setInterval(checkAlerts, 5000);
+    }
+
+    function render() {
+      const reminders = sortedReminders();
+      const visible = reminders.filter(item => {
+        if (state.filter === "taken") return isTaken(item);
+        if (state.filter === "upcoming") return !isTaken(item);
+        return true;
+      });
+
+      totalCount.textContent = reminders.length;
+      dueCount.textContent = reminders.filter(item => !isTaken(item)).length;
+      takenCount.textContent = reminders.filter(isTaken).length;
+
+      document.querySelectorAll("[data-filter]").forEach(button => {
+        button.classList.toggle("active", button.dataset.filter === state.filter);
+      });
+
+      reminderList.innerHTML = "";
+      if (!visible.length) {
+        reminderList.appendChild(emptyTemplate.content.cloneNode(true));
+        return;
+      }
+
+      visible.forEach(item => {
+        const card = document.createElement("article");
+        card.className = `reminder-card${isTaken(item) ? " done" : ""}`;
+        card.innerHTML = `
+          <div class="pill-icon" style="background:${item.color};">${getInitials(item.name)}</div>
+          <div>
+            <h3>${escapeHtml(item.name)}</h3>
+            <div class="meta">
+              <span class="mini-pill">${formatTime(item.time)}</span>
+              <span class="mini-pill">${escapeHtml(item.dose || "Dose")}</span>
+              <span class="mini-pill">${item.repeat === "daily" ? "Daily" : "Today"}</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="icon-btn good" type="button" title="Mark taken" aria-label="Mark ${escapeHtml(item.name)} as taken" data-taken="${item.id}">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m20 6-11 11-5-5"></path>
+              </svg>
+            </button>
+            <button class="icon-btn" type="button" title="Edit" aria-label="Edit ${escapeHtml(item.name)}" data-edit="${item.id}">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+              </svg>
+            </button>
+            <button class="icon-btn danger" type="button" title="Delete" aria-label="Delete ${escapeHtml(item.name)}" data-delete="${item.id}">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h18"></path>
+                <path d="M8 6V4h8v2"></path>
+                <path d="m19 6-1 14H6L5 6"></path>
+              </svg>
+            </button>
+          </div>
+        `;
+        reminderList.appendChild(card);
+      });
+
+      reminderList.querySelectorAll("[data-taken]").forEach(button => {
+        button.addEventListener("click", () => markTaken(button.dataset.taken));
+      });
+      reminderList.querySelectorAll("[data-edit]").forEach(button => {
+        button.addEventListener("click", () => editReminder(button.dataset.edit));
+      });
+      reminderList.querySelectorAll("[data-delete]").forEach(button => {
+        button.addEventListener("click", () => deleteReminder(button.dataset.delete));
+      });
+    }
+
+    function saveReminder(event) {
+      event.preventDefault();
+      const item = {
+        id: editId.value || String(Date.now()),
+        name: medicineName.value.trim(),
+        time: medicineTime.value,
+        dose: medicineDose.value.trim(),
+        repeat: repeatMode.value,
+        color: medicineColor.value,
+        takenDates: editId.value ? getExistingTakenDates(editId.value) : []
+      };
+
+      if (editId.value) {
+        state.reminders = state.reminders.map(reminder => reminder.id === editId.value ? item : reminder);
+        showMessage("Reminder updated.");
+      } else {
+        state.reminders.push(item);
+        showMessage("Reminder added.");
+      }
+
+      saveReminders();
+      clearForm(false);
+      render();
+    }
+
+    function editReminder(id) {
+      const item = state.reminders.find(reminder => reminder.id === id);
+      if (!item) return;
+
+      editId.value = item.id;
+      medicineName.value = item.name;
+      medicineTime.value = item.time;
+      medicineDose.value = item.dose;
+      medicineColor.value = item.color;
+      repeatMode.value = item.repeat;
+      formTitle.textContent = "Edit Medicine";
+      saveText.textContent = "Save Reminder";
+      medicineName.focus();
+      showMessage("Editing selected reminder.");
+    }
+
+    function deleteReminder(id) {
+      const item = state.reminders.find(reminder => reminder.id === id);
+      const name = item ? item.name : "this reminder";
+      if (!window.confirm(`Delete ${name}?`)) return;
+
+      state.reminders = state.reminders.filter(reminder => reminder.id !== id);
+      saveReminders();
+      clearForm(false);
+      render();
+      showMessage("Reminder deleted.");
+    }
+
+    function markTaken(id) {
+      const item = state.reminders.find(reminder => reminder.id === id);
+      if (!item) return;
+      if (!item.takenDates.includes(todayKey())) item.takenDates.push(todayKey());
+      saveReminders();
+      render();
+      showMessage(`${item.name} marked as taken.`);
+    }
+
+    function markActiveAlertTaken() {
+      if (state.activeAlertId) markTaken(state.activeAlertId);
+      closeAlert();
+    }
+
+    function closeAlert() {
+      alertScreen.classList.remove("show");
+      state.activeAlertId = "";
+    }
+
+    function checkAlerts() {
+      const now = new Date();
+      const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const minuteKey = `${todayKey()}-${currentTime}`;
+      if (state.lastAlertMinute === minuteKey) return;
+
+      const due = state.reminders.find(item => item.time === currentTime && !isTaken(item));
+      if (!due) return;
+
+      state.lastAlertMinute = minuteKey;
+      state.activeAlertId = due.id;
+      alertTitle.textContent = `${due.name} time`;
+      alertDetails.textContent = `${formatTime(due.time)}${due.dose ? " • " + due.dose : ""}`;
+      alertScreen.classList.add("show");
+      playBeep();
+      if ("vibrate" in navigator) navigator.vibrate([180, 80, 180]);
+    }
+
+    function loadSample() {
+      const now = new Date();
+      const nextMinute = new Date(now.getTime() + 60000);
+      const soon = `${String(nextMinute.getHours()).padStart(2, "0")}:${String(nextMinute.getMinutes()).padStart(2, "0")}`;
+      state.reminders = [
+        makeReminder("Vitamin C", "08:00", "1 tablet after breakfast", "daily", "#35a7ff"),
+        makeReminder("Cough Syrup", "14:00", "2 teaspoons", "today", "#ff9d42"),
+        makeReminder("Eye Drops", soon, "1 drop each eye", "daily", "#15c8b6")
+      ];
+      saveReminders();
+      clearForm(false);
+      render();
+      showMessage("Sample reminders loaded.");
+    }
+
+    function clearAll() {
+      if (!state.reminders.length) {
+        showMessage("Nothing to clear.");
+        return;
+      }
+
+      if (!window.confirm("Clear all medicine reminders?")) return;
+      state.reminders = [];
+      saveReminders();
+      clearForm(false);
+      closeAlert();
+      render();
+      showMessage("All reminders cleared.");
+    }
+
+    function clearForm(resetMessage = true) {
+      reminderForm.reset();
+      editId.value = "";
+      formTitle.textContent = "Add Medicine";
+      saveText.textContent = "Add Reminder";
+      setDefaultTime();
+      if (resetMessage) showMessage("");
+    }
+
+    function setDefaultTime() {
+      const date = new Date(Date.now() + 10 * 60000);
+      medicineTime.value = `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function updateClock() {
+      clockText.textContent = clockFormatter.format(new Date());
+    }
+
+    function sortedReminders() {
+      return [...state.reminders].sort((a, b) => a.time.localeCompare(b.time));
+    }
+
+    function isTaken(item) {
+      return item.takenDates.includes(todayKey());
+    }
+
+    function getExistingTakenDates(id) {
+      const item = state.reminders.find(reminder => reminder.id === id);
+      return item ? item.takenDates : [];
+    }
+
+    function makeReminder(name, time, dose, repeat, color) {
+      return {
+        id: `${name}-${time}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        name,
+        time,
+        dose,
+        repeat,
+        color,
+        takenDates: []
+      };
+    }
+
+    function formatTime(time) {
+      const [hours, minutes] = time.split(":").map(Number);
+      const date = new Date();
+      date.setHours(hours, minutes, 0, 0);
+      return timeFormatter.format(date);
+    }
+
+    function getInitials(text) {
+      return text
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(word => word[0].toUpperCase())
+        .join("");
+    }
+
+    function playBeep() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const audio = new AudioContext();
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = 740;
+        gain.gain.setValueAtTime(0.001, audio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.22, audio.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.55);
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+        oscillator.start();
+        oscillator.stop(audio.currentTime + 0.58);
+      } catch {
+      }
+    }
+
+    function showMessage(text, isError = false) {
+      message.textContent = text;
+      message.style.color = isError ? "#b3261e" : "#0d7a43";
+    }
+
+    function loadReminders() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        return saved ? JSON.parse(saved) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveReminders() {
+      localStorage.setItem(storageKey, JSON.stringify(state.reminders));
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+  </script>
+</body>
+</html>

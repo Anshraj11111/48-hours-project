@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parking Spot Tracker</title>
+  <style>
+    :root {
+      --bg: #f6fbff;
+      --surface: #ffffff;
+      --text: #11203c;
+      --muted: #5b718e;
+      --blue: #3c97ff;
+      --green: #4ecf8d;
+      --pink: #ff6aac;
+      --yellow: #ffd255;
+      --shadow: 0 20px 45px rgba(17, 32, 61, 0.12);
+      --radius: 28px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top left, rgba(79, 167, 255, 0.18), transparent 22%),
+                  radial-gradient(circle at bottom right, rgba(255, 181, 230, 0.18), transparent 22%),
+                  linear-gradient(180deg, #f8fbff 0%, #eaf5ff 100%);
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      gap: 18px;
+      min-height: 100vh;
+    }
+
+    .hero {
+      padding: 24px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.95);
+      border: 2px solid rgba(17, 32, 61, 0.08);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-top {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .hero-title h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.02;
+    }
+
+    .hero-title p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 44rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.95);
+      border: 2px solid rgba(79, 167, 255, 0.18);
+      font-weight: 800;
+      color: var(--text);
+      box-shadow: 0 12px 24px rgba(79, 167, 255, 0.12);
+    }
+
+    .badge span {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: rgba(255, 210, 85, 0.22);
+      color: #a37f11;
+      font-size: 1.25rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      padding: 18px;
+      border-radius: 24px;
+      background: var(--surface);
+      border: 2px solid rgba(17, 32, 61, 0.08);
+      box-shadow: var(--shadow);
+    }
+
+    .card strong {
+      display: block;
+      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      margin-bottom: 8px;
+      line-height: 1;
+    }
+
+    .card span {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+    }
+
+    .panel {
+      padding: 22px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.96);
+      border: 2px solid rgba(17, 32, 61, 0.08);
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2 {
+      margin: 0 0 16px;
+      font-size: clamp(1.5rem, 3vw, 1.95rem);
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    button {
+      min-height: 62px;
+      border-radius: 18px;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #fff;
+      transition: transform 0.16s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    .primary-btn { background: linear-gradient(135deg, var(--blue), var(--green)); }
+    .secondary-btn { background: linear-gradient(135deg, var(--pink), var(--yellow)); color: var(--text); }
+
+    .parking-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .spot-card {
+      position: relative;
+      min-height: 160px;
+      border-radius: 24px;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+      border: 2px solid rgba(17, 32, 61, 0.08);
+      background: linear-gradient(180deg, #fff 0%, #f4f9ff 100%);
+      box-shadow: 0 18px 36px rgba(17, 32, 61, 0.08);
+    }
+
+    .spot-card.taken {
+      border-color: rgba(255, 92, 156, 0.25);
+      background: linear-gradient(180deg, #fff4f8 0%, #ffe7f0 100%);
+    }
+
+    .spot-card.free {
+      border-color: rgba(76, 212, 145, 0.25);
+      background: linear-gradient(180deg, #f5fff8 0%, #e7fff2 100%);
+    }
+
+    .spot-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+
+    .spot-status {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .spot-button {
+      min-height: 54px;
+      border-radius: 18px;
+      font-weight: 900;
+      font-size: 1rem;
+      border: none;
+      color: #fff;
+      transition: transform 0.16s ease;
+    }
+
+    .spot-button:hover { transform: translateY(-1px); }
+
+    .spot-button.free { background: var(--green); }
+    .spot-button.taken { background: var(--pink); }
+
+    .summary-card {
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 24px;
+      border: 2px dashed rgba(79, 167, 255, 0.2);
+      background: rgba(255,255,255,0.95);
+    }
+
+    .summary-card strong {
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      margin: 0;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(245, 249, 255, 0.9);
+      border: 1px solid rgba(17, 32, 61, 0.08);
+    }
+
+    .summary-row span {
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .parking-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .button-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .parking-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .spot-button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div class="hero-top">
+        <div class="hero-title">
+          <h1>Parking Spot Tracker</h1>
+          <p>Mark spots as taken or free, and watch availability update instantly in a bright student-friendly dashboard.</p>
+        </div>
+        <div class="badge"><span>🚗</span>Best for Class 6–8</div>
+      </div>
+
+      <div class="stats">
+        <article class="card">
+          <strong id="availableCount">0</strong>
+          <span>Available spots</span>
+        </article>
+        <article class="card">
+          <strong id="takenCount">0</strong>
+          <span>Taken spots</span>
+        </article>
+        <article class="card">
+          <strong id="totalCount">0</strong>
+          <span>Total spots</span>
+        </article>
+        <article class="card">
+          <strong id="rateCount">0%</strong>
+          <span>Availability rate</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="layout">
+      <section class="panel">
+        <h2>Parking map</h2>
+        <div class="parking-grid" id="spotGrid"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Spot summary</h2>
+        <div class="summary-card">
+          <div class="summary-row">
+            <span>Available</span>
+            <strong id="availSummary">0</strong>
+          </div>
+          <div class="summary-row">
+            <span>Taken</span>
+            <strong id="takenSummary">0</strong>
+          </div>
+          <div class="summary-row">
+            <span>Total</span>
+            <strong id="totalSummary">0</strong>
+          </div>
+          <div class="summary-row">
+            <span>Free rate</span>
+            <strong id="freeRate">0%</strong>
+          </div>
+        </div>
+        <div class="button-row">
+          <button class="primary-btn" id="fillBtn" type="button">Fill random</button>
+          <button class="secondary-btn" id="resetBtn" type="button">Reset</button>
+        </div>
+        <p class="note">Your spot map stays in the browser and works offline after loading.</p>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const storageKey = 'parkingSpotTracker.spots';
+    const totalSpots = 9;
+    const spotGrid = document.getElementById('spotGrid');
+    const availableCount = document.getElementById('availableCount');
+    const takenCount = document.getElementById('takenCount');
+    const totalCount = document.getElementById('totalCount');
+    const rateCount = document.getElementById('rateCount');
+    const availSummary = document.getElementById('availSummary');
+    const takenSummary = document.getElementById('takenSummary');
+    const totalSummary = document.getElementById('totalSummary');
+    const freeRate = document.getElementById('freeRate');
+    const fillBtn = document.getElementById('fillBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let spots = [];
+
+    function createSpot(id, taken) {
+      return { id, taken };
+    }
+
+    function init() {
+      spots = loadSpots();
+      if (!spots || spots.length !== totalSpots) {
+        spots = Array.from({ length: totalSpots }, (_, index) => createSpot(index + 1, false));
+      }
+      renderGrid();
+      updateSummary();
+      fillBtn.addEventListener('click', fillRandom);
+      resetBtn.addEventListener('click', resetSpots);
+    }
+
+    function renderGrid() {
+      spotGrid.innerHTML = '';
+      spots.forEach(spot => {
+        const card = document.createElement('article');
+        card.className = `spot-card ${spot.taken ? 'taken' : 'free'}`;
+        card.innerHTML = `
+          <div class="spot-label">
+            <span>🅿️</span>Spot ${spot.id}
+          </div>
+          <div class="spot-status">${spot.taken ? 'Taken' : 'Free'}</div>
+          <button class="spot-button ${spot.taken ? 'taken' : 'free'}" data-id="${spot.id}">
+            ${spot.taken ? 'Mark free' : 'Mark taken'}
+          </button>
+        `;
+        spotGrid.appendChild(card);
+      });
+      spotGrid.querySelectorAll('[data-id]').forEach(button => button.addEventListener('click', toggleSpot));
+    }
+
+    function toggleSpot(event) {
+      const id = Number(event.currentTarget.dataset.id);
+      const spot = spots.find(item => item.id === id);
+      if (!spot) return;
+      spot.taken = !spot.taken;
+      saveSpots();
+      renderGrid();
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const taken = spots.filter(spot => spot.taken).length;
+      const available = totalSpots - taken;
+      const rate = totalSpots ? Math.round((available / totalSpots) * 100) : 0;
+      availableCount.textContent = available;
+      takenCount.textContent = taken;
+      totalCount.textContent = totalSpots;
+      rateCount.textContent = `${rate}%`;
+      availSummary.textContent = available;
+      takenSummary.textContent = taken;
+      totalSummary.textContent = totalSpots;
+      freeRate.textContent = `${rate}%`;
+    }
+
+    function fillRandom() {
+      spots = spots.map(spot => ({ ...spot, taken: Math.random() > 0.5 }));
+      saveSpots();
+      renderGrid();
+      updateSummary();
+    }
+
+    function resetSpots() {
+      spots = Array.from({ length: totalSpots }, (_, index) => createSpot(index + 1, false));
+      saveSpots();
+      renderGrid();
+      updateSummary();
+    }
+
+    function saveSpots() {
+      localStorage.setItem(storageKey, JSON.stringify(spots));
+    }
+
+    function loadSpots() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

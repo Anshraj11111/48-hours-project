@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health Habit Streak Tracker</title>
+  <style>
+    :root {
+      --bg: #f7fbff;
+      --surface: #ffffff;
+      --text: #17233f;
+      --muted: #60718f;
+      --blue: #3f95ff;
+      --green: #36c98b;
+      --pink: #ff6fae;
+      --yellow: #ffd15c;
+      --orange: #ff9348;
+      --purple: #7a6cff;
+      --shadow: 0 20px 45px rgba(23, 35, 63, 0.13);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(54, 201, 139, 0.22), transparent 24%),
+        radial-gradient(circle at bottom right, rgba(63, 149, 255, 0.20), transparent 24%),
+        linear-gradient(180deg, #fbfdff 0%, #eef8ff 100%);
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1160px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+    }
+
+    .hero, .panel, .habit-card, .footer {
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid rgba(23, 35, 63, 0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.35rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      font-weight: 700;
+    }
+
+    .badge {
+      min-height: 58px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: #eafff5;
+      border: 3px solid rgba(54, 201, 139, 0.28);
+      display: inline-flex;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 0.82fr 1.18fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .today-card {
+      min-height: 210px;
+      border-radius: 24px;
+      padding: 20px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: #fff;
+      background: linear-gradient(135deg, #287cff, #36c98b);
+      box-shadow: inset 0 -10px 0 rgba(23, 35, 63, 0.08);
+    }
+
+    .today-card strong {
+      display: block;
+      font-size: clamp(3.2rem, 11vw, 5.4rem);
+      line-height: 1;
+      font-weight: 950;
+    }
+
+    .today-card span {
+      display: block;
+      margin-top: 8px;
+      font-weight: 950;
+      font-size: 1.1rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat {
+      min-height: 104px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 14px;
+      background: #fff8df;
+      border: 3px solid rgba(255, 209, 92, 0.36);
+    }
+
+    .stat:nth-child(2) {
+      background: #fff0f6;
+      border-color: rgba(255, 111, 174, 0.24);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 2.25rem;
+      line-height: 1;
+      font-weight: 950;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-weight: 850;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: 900;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    input {
+      width: 100%;
+      border: 3px solid rgba(23, 35, 63, 0.12);
+      border-radius: 18px;
+      padding: 14px 15px;
+      min-height: 56px;
+      background: #f8fbff;
+      color: var(--text);
+      outline: none;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      background: #ffffff;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .primary, .secondary {
+      min-height: 64px;
+      border-radius: 20px;
+      color: #fff;
+      font-weight: 950;
+      font-size: 1.1rem;
+      box-shadow: 0 14px 24px rgba(23, 35, 63, 0.14);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #287cff, #36c98b);
+    }
+
+    .secondary {
+      background: linear-gradient(135deg, #ff6fae, #ff9348);
+    }
+
+    .habits {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .habit-card {
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+      min-height: 224px;
+      box-shadow: none;
+      border-radius: 24px;
+      border-color: rgba(23, 35, 63, 0.08);
+    }
+
+    .habit-top {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .habit-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--habit-color);
+      font-weight: 950;
+      font-size: 1.35rem;
+    }
+
+    .habit-card h3 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.1;
+    }
+
+    .habit-card p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .streak-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .streak {
+      font-weight: 950;
+      font-size: 1.9rem;
+    }
+
+    .check-btn {
+      min-height: 56px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: var(--habit-color);
+      color: #fff;
+      font-weight: 950;
+    }
+
+    .check-btn.done {
+      background: #17233f;
+    }
+
+    .dots {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 7px;
+    }
+
+    .dot {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #e5edf8;
+      border: 2px solid rgba(23, 35, 63, 0.06);
+    }
+
+    .dot.on {
+      background: var(--habit-color);
+    }
+
+    .footer {
+      padding: 16px 18px;
+      color: var(--muted);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer strong {
+      color: var(--text);
+      font-weight: 950;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        padding: 12px;
+      }
+
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .habits, .stats, .button-row {
+        grid-template-columns: 1fr;
+      }
+
+      .badge {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero" aria-labelledby="appTitle">
+      <div>
+        <h1 id="appTitle">Health Habit Streak Tracker</h1>
+        <p>Check in every day for healthy habits and build colorful streaks.</p>
+      </div>
+      <div class="badge" aria-label="Best for Class 8 to 12">Best for Class 8-12</div>
+    </section>
+
+    <section class="main-grid">
+      <section class="panel">
+        <h2>Today Check-In</h2>
+        <div class="today-card">
+          <div>
+            <strong id="todayDone">0/4</strong>
+            <span>habits completed today</span>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div>
+              <strong id="bestStreak">0</strong>
+              <span>Best streak</span>
+            </div>
+          </div>
+          <div class="stat">
+            <div>
+              <strong id="totalChecks">0</strong>
+              <span>Total check-ins</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="habitInput">Add Custom Habit</label>
+          <input id="habitInput" type="text" maxlength="32" placeholder="Stretch for 5 minutes" />
+        </div>
+
+        <div class="button-row">
+          <button class="primary" id="addHabitBtn" type="button">Add Habit</button>
+          <button class="secondary" id="resetBtn" type="button">Reset All</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Habit Cards</h2>
+        <div class="habits" id="habits"></div>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <strong>Offline streak tracker.</strong>
+      <span>No login, no database, and no setup needed.</span>
+    </footer>
+  </main>
+
+  <script>
+    const habitsWrap = document.getElementById("habits");
+    const todayDone = document.getElementById("todayDone");
+    const bestStreak = document.getElementById("bestStreak");
+    const totalChecks = document.getElementById("totalChecks");
+    const habitInput = document.getElementById("habitInput");
+    const addHabitBtn = document.getElementById("addHabitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const colors = ["#36c98b", "#3f95ff", "#ff6fae", "#ff9348", "#7a6cff", "#15b8c7"];
+    let habits = [
+      { id: 1, name: "Drink Water", streak: 2, doneToday: false, history: [true, true, false, true, false, true, false] },
+      { id: 2, name: "Move Body", streak: 4, doneToday: false, history: [true, true, true, true, false, true, false] },
+      { id: 3, name: "Sleep Early", streak: 1, doneToday: false, history: [false, true, false, false, true, false, false] },
+      { id: 4, name: "Mindful Break", streak: 3, doneToday: false, history: [true, true, true, false, true, false, false] }
+    ];
+    let nextId = 5;
+
+    function renderHabits() {
+      habitsWrap.innerHTML = "";
+      const doneCount = habits.filter(habit => habit.doneToday).length;
+      const checkCount = habits.reduce((sum, habit) => {
+        return sum + habit.history.filter(Boolean).length + (habit.doneToday ? 1 : 0);
+      }, 0);
+      const highest = habits.reduce((max, habit) => Math.max(max, habit.streak), 0);
+      todayDone.textContent = `${doneCount}/${habits.length}`;
+      totalChecks.textContent = checkCount;
+      bestStreak.textContent = highest;
+
+      habits.forEach((habit, index) => {
+        const color = colors[index % colors.length];
+        const card = document.createElement("article");
+        card.className = "habit-card";
+        card.style.setProperty("--habit-color", color);
+        card.innerHTML = `
+          <div class="habit-top">
+            <div class="habit-icon">${habit.name.charAt(0).toUpperCase()}</div>
+            <div>
+              <h3>${habit.name}</h3>
+              <p>${habit.doneToday ? "Checked in today" : "Ready for today's check-in"}</p>
+            </div>
+          </div>
+          <div class="streak-row">
+            <div class="streak">${habit.streak} day streak</div>
+            <button class="check-btn ${habit.doneToday ? "done" : ""}" type="button" data-id="${habit.id}">
+              ${habit.doneToday ? "Done" : "Check In"}
+            </button>
+          </div>
+          <div class="dots" aria-label="Recent habit history">
+            ${habit.history.map(day => `<span class="dot ${day ? "on" : ""}"></span>`).join("")}
+          </div>
+        `;
+        habitsWrap.appendChild(card);
+      });
+    }
+
+    function checkIn(id) {
+      const habit = habits.find(item => item.id === id);
+      if (!habit || habit.doneToday) return;
+      habit.doneToday = true;
+      habit.streak += 1;
+      habit.history = [...habit.history.slice(1), true];
+      renderHabits();
+    }
+
+    habitsWrap.addEventListener("click", event => {
+      const button = event.target.closest("button[data-id]");
+      if (!button) return;
+      checkIn(Number(button.dataset.id));
+    });
+
+    addHabitBtn.addEventListener("click", () => {
+      const name = habitInput.value.trim();
+      if (!name) {
+        habitInput.focus();
+        return;
+      }
+      habits.push({
+        id: nextId,
+        name,
+        streak: 0,
+        doneToday: false,
+        history: [false, false, false, false, false, false, false]
+      });
+      nextId += 1;
+      habitInput.value = "";
+      renderHabits();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      habits = habits.map(habit => ({
+        ...habit,
+        streak: 0,
+        doneToday: false,
+        history: [false, false, false, false, false, false, false]
+      }));
+      renderHabits();
+    });
+
+    renderHabits();
+  </script>
+</body>
+</html>

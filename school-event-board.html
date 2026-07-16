@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School Event Board</title>
+  <style>
+    :root {
+      --bg: #f7fbff;
+      --surface: #ffffff;
+      --text: #17233f;
+      --muted: #60718f;
+      --blue: #3f95ff;
+      --green: #36c98b;
+      --pink: #ff6fae;
+      --yellow: #ffd15c;
+      --orange: #ff9348;
+      --shadow: 0 20px 45px rgba(23, 35, 63, 0.13);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(63, 149, 255, 0.22), transparent 24%),
+        radial-gradient(circle at bottom right, rgba(255, 111, 174, 0.18), transparent 24%),
+        linear-gradient(180deg, #fbfdff 0%, #eef8ff 100%);
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1120px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+    }
+
+    .hero, .panel, .event-card, .footer {
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid rgba(23, 35, 63, 0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.35rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      font-weight: 700;
+    }
+
+    .badge {
+      min-height: 58px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: #fff5ce;
+      border: 3px solid rgba(255, 209, 92, 0.48);
+      display: inline-flex;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: 900;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 3px solid rgba(23, 35, 63, 0.12);
+      border-radius: 18px;
+      padding: 14px 15px;
+      min-height: 56px;
+      background: #f8fbff;
+      color: var(--text);
+      outline: none;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    textarea {
+      min-height: 118px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--blue);
+      background: #ffffff;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .primary, .secondary {
+      min-height: 66px;
+      border-radius: 20px;
+      color: #fff;
+      font-weight: 950;
+      font-size: 1.12rem;
+      box-shadow: 0 14px 24px rgba(23, 35, 63, 0.14);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #287cff, #36c98b);
+    }
+
+    .secondary {
+      background: linear-gradient(135deg, #ff6fae, #ff9348);
+    }
+
+    .board-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .count-pill {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      background: #eaf7ff;
+      border: 3px solid rgba(63, 149, 255, 0.22);
+      color: #2367ba;
+      font-weight: 950;
+    }
+
+    .tools {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .small-btn {
+      min-height: 54px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: #17233f;
+      color: #fff;
+      font-weight: 950;
+    }
+
+    .events {
+      display: grid;
+      gap: 14px;
+    }
+
+    .event-card {
+      padding: 0;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 108px 1fr;
+      min-height: 150px;
+    }
+
+    .date-box {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 16px 10px;
+      color: #fff;
+      background: var(--blue);
+    }
+
+    .date-box strong {
+      display: block;
+      font-size: 2.35rem;
+      line-height: 1;
+      font-weight: 950;
+    }
+
+    .date-box span {
+      display: block;
+      margin-top: 7px;
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+
+    .event-body {
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+      align-content: center;
+    }
+
+    .event-body h3 {
+      margin: 0;
+      font-size: clamp(1.35rem, 3vw, 1.8rem);
+      line-height: 1.1;
+    }
+
+    .event-body p {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .tag {
+      width: fit-content;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: #fff4cf;
+      color: #795300;
+      font-weight: 950;
+      font-size: 0.9rem;
+    }
+
+    .empty {
+      min-height: 220px;
+      border: 3px dashed rgba(23, 35, 63, 0.16);
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 22px;
+      color: var(--muted);
+      font-weight: 800;
+      background: #f8fbff;
+    }
+
+    .empty strong {
+      display: block;
+      color: var(--text);
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+
+    .footer {
+      padding: 16px 18px;
+      color: var(--muted);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer strong {
+      color: var(--text);
+      font-weight: 950;
+    }
+
+    @media (max-width: 850px) {
+      .app {
+        padding: 12px;
+      }
+
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .button-row, .tools {
+        grid-template-columns: 1fr;
+      }
+
+      .event-card {
+        grid-template-columns: 88px 1fr;
+      }
+
+      .badge {
+        white-space: normal;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .event-card {
+        grid-template-columns: 1fr;
+      }
+
+      .date-box {
+        min-height: 96px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero" aria-labelledby="appTitle">
+      <div>
+        <h1 id="appTitle">School Event Board</h1>
+        <p>Add school events with a date and description, then view them as colorful cards.</p>
+      </div>
+      <div class="badge" aria-label="Best for Class 8 to 12">Best for Class 8-12</div>
+    </section>
+
+    <section class="main-grid">
+      <form class="panel" id="eventForm">
+        <h2>Add Event</h2>
+        <div class="field">
+          <label for="eventName">Event Name</label>
+          <input id="eventName" type="text" maxlength="50" placeholder="Science Fair" required />
+        </div>
+
+        <div class="field">
+          <label for="eventDate">Date</label>
+          <input id="eventDate" type="date" required />
+        </div>
+
+        <div class="field">
+          <label for="eventType">Event Type</label>
+          <select id="eventType">
+            <option>Academic</option>
+            <option>Sports</option>
+            <option>Cultural</option>
+            <option>Club</option>
+            <option>Reminder</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="eventDesc">Description</label>
+          <textarea id="eventDesc" maxlength="180" placeholder="Write the time, place, and what students should bring." required></textarea>
+        </div>
+
+        <div class="button-row">
+          <button class="primary" type="submit">Add Event</button>
+          <button class="secondary" id="resetBtn" type="button">Clear Form</button>
+        </div>
+      </form>
+
+      <section class="panel">
+        <div class="board-top">
+          <h2>Event Cards</h2>
+          <span class="count-pill" id="eventCount">0 events</span>
+        </div>
+
+        <div class="tools">
+          <select id="sortMode" aria-label="Sort events">
+            <option value="soonest">Sort by soonest date</option>
+            <option value="newest">Sort by newest added</option>
+            <option value="name">Sort by event name</option>
+          </select>
+          <button class="small-btn" id="clearAllBtn" type="button">Clear Board</button>
+        </div>
+
+        <div class="events" id="events"></div>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <strong>Offline and private.</strong>
+      <span>No login, no database, and no setup needed.</span>
+    </footer>
+  </main>
+
+  <script>
+    const form = document.getElementById("eventForm");
+    const eventName = document.getElementById("eventName");
+    const eventDate = document.getElementById("eventDate");
+    const eventType = document.getElementById("eventType");
+    const eventDesc = document.getElementById("eventDesc");
+    const eventsList = document.getElementById("events");
+    const eventCount = document.getElementById("eventCount");
+    const resetBtn = document.getElementById("resetBtn");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+    const sortMode = document.getElementById("sortMode");
+
+    const colors = ["#3f95ff", "#36c98b", "#ff6fae", "#ff9348", "#7a6cff"];
+    let events = [];
+    let nextId = 1;
+
+    function formatDateParts(dateText) {
+      const date = new Date(dateText + "T12:00:00");
+      return {
+        day: date.toLocaleDateString("en-US", { day: "2-digit" }),
+        month: date.toLocaleDateString("en-US", { month: "short" }),
+        full: date.toLocaleDateString("en-US", {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          year: "numeric"
+        })
+      };
+    }
+
+    function sortedEvents() {
+      const copy = [...events];
+      if (sortMode.value === "name") {
+        return copy.sort((a, b) => a.name.localeCompare(b.name));
+      }
+
+      if (sortMode.value === "newest") {
+        return copy.sort((a, b) => b.id - a.id);
+      }
+
+      return copy.sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function renderEvents() {
+      eventsList.innerHTML = "";
+      eventCount.textContent = events.length === 1 ? "1 event" : events.length + " events";
+
+      if (events.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.innerHTML = "<div><strong>No events yet</strong>Add your first school event using the form.</div>";
+        eventsList.appendChild(empty);
+        return;
+      }
+
+      sortedEvents().forEach((event, index) => {
+        const dateParts = formatDateParts(event.date);
+        const card = document.createElement("article");
+        card.className = "event-card";
+        card.innerHTML = `
+          <div class="date-box" style="background: ${colors[index % colors.length]}">
+            <div>
+              <strong>${dateParts.day}</strong>
+              <span>${dateParts.month}</span>
+            </div>
+          </div>
+          <div class="event-body">
+            <span class="tag">${event.type} - ${dateParts.full}</span>
+            <h3>${event.name}</h3>
+            <p>${event.desc}</p>
+          </div>
+        `;
+        eventsList.appendChild(card);
+      });
+    }
+
+    function addEvent(event) {
+      event.preventDefault();
+      events.push({
+        id: nextId,
+        name: eventName.value.trim(),
+        date: eventDate.value,
+        type: eventType.value,
+        desc: eventDesc.value.trim()
+      });
+      nextId += 1;
+      form.reset();
+      eventName.focus();
+      renderEvents();
+    }
+
+    form.addEventListener("submit", addEvent);
+    resetBtn.addEventListener("click", () => form.reset());
+    clearAllBtn.addEventListener("click", () => {
+      events = [];
+      renderEvents();
+    });
+    sortMode.addEventListener("change", renderEvents);
+
+    eventDate.valueAsDate = new Date();
+    renderEvents();
+  </script>
+</body>
+</html>

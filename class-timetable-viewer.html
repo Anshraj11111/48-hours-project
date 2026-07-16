@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class Timetable Viewer</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #647084;
+      --paper: #ffffff;
+      --line: rgba(23, 32, 51, 0.12);
+      --yellow: #ffd84d;
+      --blue: #36a3ff;
+      --green: #48d483;
+      --pink: #ff70a6;
+      --orange: #ff9f43;
+      --violet: #8b7cf6;
+      --mint: #b8f7d4;
+      --sky: #dff3ff;
+      --shadow: 0 18px 45px rgba(23, 32, 51, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(255, 216, 77, 0.45), transparent 28rem),
+        radial-gradient(circle at bottom right, rgba(54, 163, 255, 0.34), transparent 26rem),
+        linear-gradient(135deg, #f7fbff 0%, #fff7d9 46%, #f2fff7 100%);
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 14px;
+      padding: 18px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: var(--yellow);
+      border: 4px solid var(--ink);
+      box-shadow: 8px 8px 0 rgba(23, 32, 51, 0.12);
+      flex: 0 0 auto;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.55rem, 5vw, 2.5rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: clamp(0.95rem, 2.8vw, 1.05rem);
+    }
+
+    .today-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      color: var(--ink);
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0 rgba(23, 32, 51, 0.12);
+      font-size: 1rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(76px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      scrollbar-width: none;
+    }
+
+    .day-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-tab {
+      min-height: 60px;
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 3px solid rgba(23, 32, 51, 0.2);
+      font-size: 1.02rem;
+      font-weight: 900;
+      box-shadow: 0 8px 0 rgba(23, 32, 51, 0.08);
+      transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+    }
+
+    .day-tab:active {
+      transform: translateY(3px);
+      box-shadow: 0 5px 0 rgba(23, 32, 51, 0.08);
+    }
+
+    .day-tab.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--ink);
+      box-shadow: 6px 6px 0 rgba(23, 32, 51, 0.16);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(310px, 0.7fr);
+      gap: 16px;
+      align-items: start;
+      min-height: 0;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.76);
+      border: 3px solid rgba(23, 32, 51, 0.14);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .classes-panel {
+      min-height: 420px;
+      padding: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(1.3rem, 4vw, 1.9rem);
+      line-height: 1.1;
+    }
+
+    .count-badge {
+      min-width: 56px;
+      min-height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      background: var(--mint);
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    .class-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .class-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      min-height: 92px;
+      padding: 14px;
+      border-radius: 20px;
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 8px 8px 0 rgba(23, 32, 51, 0.11);
+    }
+
+    .subject-dot {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      border: 3px solid var(--ink);
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .class-card h3 {
+      margin: 0 0 7px;
+      font-size: clamp(1.24rem, 4vw, 1.55rem);
+      line-height: 1;
+      overflow-wrap: anywhere;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    .mini-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #eef5ff;
+      color: #2c3a4f;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      color: var(--ink);
+      background: var(--sky);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 rgba(23, 32, 51, 0.12);
+    }
+
+    .icon-btn.danger {
+      background: #ffe2ea;
+    }
+
+    .icon-btn svg,
+    .brand-mark svg,
+    .today-chip svg,
+    .primary-btn svg,
+    .secondary-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .empty-state {
+      min-height: 300px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      border: 3px dashed rgba(23, 32, 51, 0.28);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .empty-state strong {
+      display: block;
+      font-size: clamp(1.35rem, 5vw, 1.9rem);
+      margin-bottom: 8px;
+    }
+
+    .empty-state span {
+      display: block;
+      color: var(--muted);
+      font-size: 1.08rem;
+      font-weight: 800;
+      max-width: 32rem;
+    }
+
+    .form-panel {
+      padding: 16px;
+      position: sticky;
+      top: 14px;
+    }
+
+    .form-panel h2 {
+      margin: 0 0 14px;
+      font-size: 1.45rem;
+    }
+
+    .field-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 54px;
+      padding: 10px 12px;
+      border: 3px solid rgba(23, 32, 51, 0.22);
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 1.08rem;
+      font-weight: 800;
+      outline: 0;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(54, 163, 255, 0.18);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      min-height: 58px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 18px;
+      border: 3px solid var(--ink);
+      font-size: 1.08rem;
+      font-weight: 900;
+      box-shadow: 6px 6px 0 rgba(23, 32, 51, 0.13);
+    }
+
+    .primary-btn {
+      background: var(--green);
+      color: var(--ink);
+    }
+
+    .secondary-btn {
+      min-width: 58px;
+      background: #f1f4f8;
+      color: var(--ink);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .toolbar button {
+      flex: 1;
+    }
+
+    .message {
+      min-height: 26px;
+      margin-top: 12px;
+      color: #0d7a43;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .sample-note {
+      margin: 14px 0 0;
+      padding: 12px;
+      border-radius: 16px;
+      background: #fff4c2;
+      color: #685118;
+      font-size: 0.95rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        padding: 14px;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .form-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .today-chip {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .day-tabs {
+        grid-template-columns: repeat(7, 82px);
+      }
+
+      .class-card {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+
+      .actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+      }
+
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 4h11a3 3 0 0 1 3 3v13H7a2 2 0 0 1-2-2V4Z"></path>
+            <path d="M8 4v14"></path>
+            <path d="M11 8h5"></path>
+            <path d="M11 12h4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>My Class Timetable</h1>
+          <p>Best for Class 6-10 students</p>
+        </div>
+      </div>
+      <div class="today-chip" id="todayChip">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="5" width="16" height="15" rx="3"></rect>
+          <path d="M8 3v4"></path>
+          <path d="M16 3v4"></path>
+          <path d="M4 10h16"></path>
+        </svg>
+        <span>Today</span>
+      </div>
+    </header>
+
+    <nav class="day-tabs" aria-label="Choose day" id="dayTabs"></nav>
+
+    <section class="workspace">
+      <section class="panel classes-panel" aria-live="polite">
+        <div class="section-head">
+          <h2 class="section-title" id="classesTitle">Today's Classes</h2>
+          <div class="count-badge" id="classCount">0</div>
+        </div>
+        <div class="class-list" id="classList"></div>
+      </section>
+
+      <aside class="panel form-panel">
+        <h2 id="formTitle">Add a Class</h2>
+        <form id="classForm">
+          <input type="hidden" id="editId">
+          <div class="field-grid">
+            <label>
+              Subject
+              <input id="subject" maxlength="32" placeholder="Maths" required>
+            </label>
+            <div class="two-col">
+              <label>
+                Day
+                <select id="day" required></select>
+              </label>
+              <label>
+                Color
+                <select id="color" required>
+                  <option value="#36a3ff">Blue</option>
+                  <option value="#48d483">Green</option>
+                  <option value="#ff70a6">Pink</option>
+                  <option value="#ff9f43">Orange</option>
+                  <option value="#8b7cf6">Violet</option>
+                  <option value="#14c8b7">Teal</option>
+                </select>
+              </label>
+            </div>
+            <div class="two-col">
+              <label>
+                Starts
+                <input id="startTime" type="time" required>
+              </label>
+              <label>
+                Ends
+                <input id="endTime" type="time" required>
+              </label>
+            </div>
+            <label>
+              Teacher
+              <input id="teacher" maxlength="32" placeholder="Ms. Rao">
+            </label>
+            <label>
+              Room
+              <input id="room" maxlength="20" placeholder="Room 204">
+            </label>
+          </div>
+          <div class="button-row">
+            <button class="primary-btn" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+              <span id="saveText">Add Class</span>
+            </button>
+            <button class="secondary-btn" type="button" id="resetForm" title="Clear form" aria-label="Clear form">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 6 6 18"></path>
+                <path d="m6 6 12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </form>
+        <div class="toolbar">
+          <button class="secondary-btn" type="button" id="loadSample">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path>
+            </svg>
+            Sample
+          </button>
+          <button class="secondary-btn" type="button" id="clearAll">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18"></path>
+              <path d="M8 6V4h8v2"></path>
+              <path d="m19 6-1 14H6L5 6"></path>
+            </svg>
+            Clear
+          </button>
+        </div>
+        <div class="message" id="message"></div>
+        <p class="sample-note">Your timetable is saved on this device and works offline in this browser.</p>
+      </aside>
+    </section>
+  </main>
+
+  <template id="emptyTemplate">
+    <div class="empty-state">
+      <div>
+        <strong>No classes for this day</strong>
+        <span>Add your subjects, times, teacher names, and rooms using the form.</span>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const storageKey = "classTimetableViewer.schedule";
+    const shortDay = new Intl.DateTimeFormat("en", { weekday: "short" });
+    const longDate = new Intl.DateTimeFormat("en", { weekday: "long", month: "short", day: "numeric" });
+
+    const state = {
+      selectedDay: new Date().getDay(),
+      schedule: loadSchedule()
+    };
+
+    const dayTabs = document.querySelector("#dayTabs");
+    const daySelect = document.querySelector("#day");
+    const todayChip = document.querySelector("#todayChip span");
+    const classesTitle = document.querySelector("#classesTitle");
+    const classCount = document.querySelector("#classCount");
+    const classList = document.querySelector("#classList");
+    const classForm = document.querySelector("#classForm");
+    const formTitle = document.querySelector("#formTitle");
+    const saveText = document.querySelector("#saveText");
+    const editId = document.querySelector("#editId");
+    const subject = document.querySelector("#subject");
+    const startTime = document.querySelector("#startTime");
+    const endTime = document.querySelector("#endTime");
+    const teacher = document.querySelector("#teacher");
+    const room = document.querySelector("#room");
+    const color = document.querySelector("#color");
+    const message = document.querySelector("#message");
+    const emptyTemplate = document.querySelector("#emptyTemplate");
+
+    init();
+
+    function init() {
+      todayChip.textContent = longDate.format(new Date());
+      renderDayControls();
+      setFormDefaults();
+      render();
+
+      classForm.addEventListener("submit", saveClass);
+      document.querySelector("#resetForm").addEventListener("click", clearForm);
+      document.querySelector("#loadSample").addEventListener("click", loadSampleSchedule);
+      document.querySelector("#clearAll").addEventListener("click", clearSchedule);
+    }
+
+    function renderDayControls() {
+      days.forEach((name, index) => {
+        const tab = document.createElement("button");
+        tab.type = "button";
+        tab.className = "day-tab";
+        tab.textContent = shortDay.format(new Date(2026, 5, 21 + index));
+        tab.title = name;
+        tab.addEventListener("click", () => {
+          state.selectedDay = index;
+          document.querySelector("#day").value = String(index);
+          render();
+        });
+        dayTabs.appendChild(tab);
+
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = name;
+        daySelect.appendChild(option);
+      });
+    }
+
+    function setFormDefaults() {
+      daySelect.value = String(state.selectedDay);
+      startTime.value = "09:00";
+      endTime.value = "09:45";
+    }
+
+    function render() {
+      const selectedClasses = state.schedule
+        .filter(item => item.day === state.selectedDay)
+        .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+      [...dayTabs.children].forEach((tab, index) => {
+        tab.classList.toggle("active", index === state.selectedDay);
+      });
+
+      classesTitle.textContent = state.selectedDay === new Date().getDay()
+        ? "Today's Classes"
+        : `${days[state.selectedDay]} Classes`;
+      classCount.textContent = selectedClasses.length;
+      classList.innerHTML = "";
+
+      if (!selectedClasses.length) {
+        classList.appendChild(emptyTemplate.content.cloneNode(true));
+        return;
+      }
+
+      selectedClasses.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "class-card";
+        card.innerHTML = `
+          <div class="subject-dot" style="background:${item.color};">${getInitials(item.subject)}</div>
+          <div>
+            <h3>${escapeHtml(item.subject)}</h3>
+            <div class="meta">
+              <span class="mini-pill">${formatTime(item.startTime)}-${formatTime(item.endTime)}</span>
+              <span class="mini-pill">${escapeHtml(item.teacher || "Teacher")}</span>
+              <span class="mini-pill">${escapeHtml(item.room || "Room")}</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="icon-btn" type="button" title="Edit ${escapeHtml(item.subject)}" aria-label="Edit ${escapeHtml(item.subject)}" data-edit="${item.id}">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+              </svg>
+            </button>
+            <button class="icon-btn danger" type="button" title="Delete ${escapeHtml(item.subject)}" aria-label="Delete ${escapeHtml(item.subject)}" data-delete="${item.id}">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h18"></path>
+                <path d="M8 6V4h8v2"></path>
+                <path d="m19 6-1 14H6L5 6"></path>
+              </svg>
+            </button>
+          </div>
+        `;
+        classList.appendChild(card);
+      });
+
+      classList.querySelectorAll("[data-edit]").forEach(button => {
+        button.addEventListener("click", () => editClass(button.dataset.edit));
+      });
+      classList.querySelectorAll("[data-delete]").forEach(button => {
+        button.addEventListener("click", () => deleteClass(button.dataset.delete));
+      });
+    }
+
+    function saveClass(event) {
+      event.preventDefault();
+
+      if (endTime.value <= startTime.value) {
+        showMessage("End time must be after start time.", true);
+        return;
+      }
+
+      const classItem = {
+        id: editId.value || String(Date.now()),
+        subject: subject.value.trim(),
+        day: Number(daySelect.value),
+        startTime: startTime.value,
+        endTime: endTime.value,
+        teacher: teacher.value.trim(),
+        room: room.value.trim(),
+        color: color.value
+      };
+
+      if (editId.value) {
+        state.schedule = state.schedule.map(item => item.id === editId.value ? classItem : item);
+        showMessage("Class updated.");
+      } else {
+        state.schedule.push(classItem);
+        showMessage("Class added.");
+      }
+
+      state.selectedDay = classItem.day;
+      saveSchedule();
+      clearForm(false);
+      render();
+    }
+
+    function editClass(id) {
+      const item = state.schedule.find(classItem => classItem.id === id);
+      if (!item) return;
+
+      editId.value = item.id;
+      subject.value = item.subject;
+      daySelect.value = String(item.day);
+      startTime.value = item.startTime;
+      endTime.value = item.endTime;
+      teacher.value = item.teacher;
+      room.value = item.room;
+      color.value = item.color;
+      formTitle.textContent = "Edit Class";
+      saveText.textContent = "Save Class";
+      subject.focus();
+      showMessage("Editing selected class.");
+    }
+
+    function deleteClass(id) {
+      const item = state.schedule.find(classItem => classItem.id === id);
+      const name = item ? item.subject : "class";
+      if (!window.confirm(`Delete ${name}?`)) return;
+
+      state.schedule = state.schedule.filter(classItem => classItem.id !== id);
+      saveSchedule();
+      clearForm(false);
+      render();
+      showMessage("Class deleted.");
+    }
+
+    function clearForm(resetMessage = true) {
+      classForm.reset();
+      editId.value = "";
+      formTitle.textContent = "Add a Class";
+      saveText.textContent = "Add Class";
+      setFormDefaults();
+      if (resetMessage) showMessage("");
+    }
+
+    function clearSchedule() {
+      if (!state.schedule.length) {
+        showMessage("Nothing to clear.");
+        return;
+      }
+
+      if (!window.confirm("Clear the whole timetable?")) return;
+      state.schedule = [];
+      saveSchedule();
+      clearForm(false);
+      render();
+      showMessage("Timetable cleared.");
+    }
+
+    function loadSampleSchedule() {
+      state.schedule = [
+        makeClass("Maths", 1, "08:30", "09:15", "Mr. Singh", "Room 101", "#36a3ff"),
+        makeClass("Science", 1, "09:20", "10:05", "Ms. Rao", "Lab 2", "#48d483"),
+        makeClass("English", 1, "10:20", "11:05", "Mrs. Das", "Room 103", "#ff70a6"),
+        makeClass("History", 2, "08:30", "09:15", "Mr. Khan", "Room 201", "#ff9f43"),
+        makeClass("Geography", 3, "09:20", "10:05", "Ms. Mehta", "Room 204", "#14c8b7"),
+        makeClass("Computer", 4, "10:20", "11:05", "Mr. Roy", "Lab 1", "#8b7cf6"),
+        makeClass("Art", 5, "11:10", "11:55", "Ms. Iyer", "Studio", "#ff70a6")
+      ];
+      state.selectedDay = new Date().getDay();
+      saveSchedule();
+      clearForm(false);
+      render();
+      showMessage("Sample timetable loaded.");
+    }
+
+    function makeClass(subjectName, day, starts, ends, teacherName, roomName, cardColor) {
+      return {
+        id: `${subjectName}-${day}-${starts}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        subject: subjectName,
+        day,
+        startTime: starts,
+        endTime: ends,
+        teacher: teacherName,
+        room: roomName,
+        color: cardColor
+      };
+    }
+
+    function getInitials(text) {
+      return text
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(word => word[0].toUpperCase())
+        .join("");
+    }
+
+    function formatTime(time) {
+      const [hours, minutes] = time.split(":").map(Number);
+      const date = new Date();
+      date.setHours(hours, minutes, 0, 0);
+      return new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" }).format(date);
+    }
+
+    function showMessage(text, isError = false) {
+      message.textContent = text;
+      message.style.color = isError ? "#b3261e" : "#0d7a43";
+    }
+
+    function loadSchedule() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        return saved ? JSON.parse(saved) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSchedule() {
+      localStorage.setItem(storageKey, JSON.stringify(state.schedule));
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+  </script>
+</body>
+</html>

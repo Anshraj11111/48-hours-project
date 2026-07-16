@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noise Level Indicator</title>
+  <style>
+    :root {
+      --bg: #f6fbff;
+      --surface: #ffffff;
+      --text: #13213d;
+      --muted: #5c6f8f;
+      --quiet: #37c984;
+      --medium: #ffc247;
+      --loud: #ff5c78;
+      --blue: #45a3ff;
+      --ink: #13213d;
+      --shadow: 0 20px 45px rgba(19, 33, 61, 0.14);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 5%, rgba(69, 163, 255, 0.24), transparent 24%),
+        radial-gradient(circle at 90% 90%, rgba(255, 92, 120, 0.20), transparent 24%),
+        linear-gradient(180deg, #f8fcff 0%, #edf7ff 100%);
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1120px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      gap: 18px;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .hero, .panel, .tip {
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid rgba(19, 33, 61, 0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      font-weight: 650;
+    }
+
+    .class-badge {
+      min-height: 58px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff5cd;
+      border: 3px solid #ffe181;
+      font-weight: 900;
+      font-size: 1rem;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .panel {
+      padding: 20px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .readout {
+      min-height: 430px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .status-ring {
+      width: min(78vw, 360px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        conic-gradient(var(--quiet) var(--level-angle), #e8f0fb 0);
+      box-shadow: inset 0 0 0 18px rgba(255, 255, 255, 0.84);
+      transition: background 160ms ease, transform 160ms ease;
+    }
+
+    .status-ring.pulse {
+      transform: scale(1.025);
+    }
+
+    .status-core {
+      width: 72%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      box-shadow: inset 0 0 0 3px rgba(19, 33, 61, 0.08);
+    }
+
+    .level-word {
+      margin: 0;
+      font-size: clamp(2.35rem, 8vw, 4.6rem);
+      line-height: 0.9;
+      font-weight: 950;
+      letter-spacing: 0;
+    }
+
+    .level-note {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: clamp(1rem, 2vw, 1.18rem);
+    }
+
+    .bars {
+      display: grid;
+      grid-template-columns: repeat(18, 1fr);
+      gap: 7px;
+      width: min(100%, 520px);
+      align-items: end;
+      min-height: 96px;
+      margin: 0 auto;
+    }
+
+    .bar {
+      min-height: 16px;
+      height: 16px;
+      border-radius: 99px;
+      background: #dbe7f7;
+      transition: height 110ms ease, background 110ms ease;
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .primary, .secondary {
+      min-height: 64px;
+      border-radius: 20px;
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 14px 24px rgba(19, 33, 61, 0.14);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #257cff, #28c987);
+    }
+
+    .secondary {
+      background: linear-gradient(135deg, #ff5c78, #ffbd42);
+    }
+
+    .control-card {
+      padding: 16px;
+      border-radius: 20px;
+      background: #f7fbff;
+      border: 3px solid rgba(19, 33, 61, 0.07);
+      display: grid;
+      gap: 12px;
+    }
+
+    .control-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-weight: 900;
+    }
+
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #eaf4ff;
+      color: #2365b5;
+      font-size: 0.95rem;
+      font-weight: 900;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      min-height: 42px;
+    }
+
+    .scale {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .scale div {
+      border-radius: 18px;
+      padding: 14px 10px;
+      color: #fff;
+      font-weight: 950;
+      text-align: center;
+      min-height: 68px;
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+    }
+
+    .scale .quiet { background: var(--quiet); }
+    .scale .medium { background: var(--medium); color: #4d3700; }
+    .scale .loud { background: var(--loud); }
+
+    .facts {
+      display: grid;
+      gap: 12px;
+    }
+
+    .fact {
+      min-height: 86px;
+      padding: 16px;
+      border-radius: 20px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 14px;
+      align-items: center;
+      background: #fff8e4;
+      border: 3px solid rgba(255, 194, 71, 0.35);
+    }
+
+    .fact:nth-child(2) {
+      background: #eaf7ff;
+      border-color: rgba(69, 163, 255, 0.25);
+    }
+
+    .fact:nth-child(3) {
+      background: #effff7;
+      border-color: rgba(55, 201, 132, 0.25);
+    }
+
+    .icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: #fff;
+      font-weight: 950;
+      font-size: 1.3rem;
+    }
+
+    .fact h2 {
+      margin: 0 0 4px;
+      font-size: 1.08rem;
+    }
+
+    .fact p {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 650;
+      line-height: 1.35;
+    }
+
+    .tip {
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .privacy {
+      color: var(--text);
+      font-weight: 950;
+    }
+
+    .warning {
+      color: #b7384e;
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        padding: 12px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .readout {
+        min-height: 390px;
+      }
+
+      .button-row {
+        grid-template-columns: 1fr;
+      }
+
+      .scale {
+        grid-template-columns: 1fr;
+      }
+
+      .class-badge {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero" aria-labelledby="appTitle">
+      <div>
+        <h1 id="appTitle">Noise Level Indicator</h1>
+        <p>Use the microphone to spot quiet, medium, and loud classroom sound levels.</p>
+      </div>
+      <div class="class-badge" aria-label="Best for Class 8 to 12">Best for Class 8-12</div>
+    </section>
+
+    <section class="grid">
+      <div class="panel readout">
+        <div class="status-ring" id="statusRing" style="--level-angle: 0deg;">
+          <div class="status-core">
+            <div>
+              <p class="level-word" id="levelWord">Ready</p>
+              <p class="level-note" id="levelNote">Tap Start Mic to begin.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bars" id="bars" aria-label="Live sound level meter"></div>
+      </div>
+
+      <aside class="panel">
+        <div class="controls">
+          <div class="button-row">
+            <button class="primary" id="startBtn" type="button">Start Mic</button>
+            <button class="secondary" id="stopBtn" type="button">Stop</button>
+          </div>
+
+          <div class="control-card">
+            <div class="control-top">
+              <span>Sensitivity</span>
+              <span class="pill" id="sensitivityText">Normal</span>
+            </div>
+            <input id="sensitivity" type="range" min="35" max="95" value="65" aria-label="Microphone sensitivity" />
+          </div>
+
+          <div class="scale" aria-label="Noise level guide">
+            <div class="quiet">Quiet</div>
+            <div class="medium">Medium</div>
+            <div class="loud">Loud</div>
+          </div>
+        </div>
+
+        <div class="facts">
+          <article class="fact">
+            <div class="icon">Q</div>
+            <div>
+              <h2>Quiet Zone</h2>
+              <p>Good for reading, tests, and focused writing time.</p>
+            </div>
+          </article>
+
+          <article class="fact">
+            <div class="icon">M</div>
+            <div>
+              <h2>Medium Zone</h2>
+              <p>Useful for group work, discussion, and quick teamwork.</p>
+            </div>
+          </article>
+
+          <article class="fact">
+            <div class="icon">L</div>
+            <div>
+              <h2>Loud Zone</h2>
+              <p>Take a pause, lower voices, or move away from noisy spots.</p>
+            </div>
+          </article>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="tip">
+      <span class="privacy">Private by design:</span>
+      <span id="message">Audio is only measured on this device. Nothing is saved or uploaded.</span>
+    </footer>
+  </main>
+
+  <script>
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const levelWord = document.getElementById("levelWord");
+    const levelNote = document.getElementById("levelNote");
+    const statusRing = document.getElementById("statusRing");
+    const sensitivity = document.getElementById("sensitivity");
+    const sensitivityText = document.getElementById("sensitivityText");
+    const message = document.getElementById("message");
+    const bars = document.getElementById("bars");
+
+    let audioContext;
+    let analyser;
+    let microphone;
+    let mediaStream;
+    let animationId;
+    let smoothLevel = 0;
+
+    const barNodes = Array.from({ length: 18 }, () => {
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bars.appendChild(bar);
+      return bar;
+    });
+
+    function setSensitivityLabel() {
+      const value = Number(sensitivity.value);
+      if (value < 55) sensitivityText.textContent = "Soft";
+      else if (value < 78) sensitivityText.textContent = "Normal";
+      else sensitivityText.textContent = "Sharp";
+    }
+
+    function setStatus(word, note, color, amount) {
+      const angle = Math.round(Math.min(1, amount) * 360);
+      levelWord.textContent = word;
+      levelNote.textContent = note;
+      statusRing.style.setProperty("--level-angle", angle + "deg");
+      statusRing.style.background = `conic-gradient(${color} ${angle}deg, #e8f0fb 0)`;
+      statusRing.classList.toggle("pulse", word === "Loud");
+    }
+
+    function classify(level) {
+      const sensitivityValue = Number(sensitivity.value) / 100;
+      const mediumPoint = 0.22 + (1 - sensitivityValue) * 0.20;
+      const loudPoint = 0.48 + (1 - sensitivityValue) * 0.25;
+
+      if (level >= loudPoint) {
+        return {
+          word: "Loud",
+          note: "Voices are high. Bring the room down.",
+          color: "var(--loud)"
+        };
+      }
+
+      if (level >= mediumPoint) {
+        return {
+          word: "Medium",
+          note: "Good for group talk. Keep it steady.",
+          color: "var(--medium)"
+        };
+      }
+
+      return {
+        word: "Quiet",
+        note: "Calm sound level. Great for focus.",
+        color: "var(--quiet)"
+      };
+    }
+
+    function updateBars(level, color) {
+      const activeBars = Math.round(level * barNodes.length);
+      barNodes.forEach((bar, index) => {
+        const active = index < activeBars;
+        const height = active ? 24 + index * 4 : 16;
+        bar.style.height = height + "px";
+        bar.style.background = active ? color : "#dbe7f7";
+      });
+    }
+
+    function readMic() {
+      const data = new Uint8Array(analyser.fftSize);
+      analyser.getByteTimeDomainData(data);
+
+      let sum = 0;
+      for (let i = 0; i < data.length; i += 1) {
+        const centered = (data[i] - 128) / 128;
+        sum += centered * centered;
+      }
+
+      const rms = Math.sqrt(sum / data.length);
+      smoothLevel = smoothLevel * 0.78 + Math.min(1, rms * 5.8) * 0.22;
+      const result = classify(smoothLevel);
+      setStatus(result.word, result.note, result.color, smoothLevel);
+      updateBars(smoothLevel, result.color);
+
+      animationId = requestAnimationFrame(readMic);
+    }
+
+    async function startMic() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        levelWord.textContent = "Blocked";
+        levelNote.textContent = "This browser does not support microphone input.";
+        message.innerHTML = '<span class="warning">Try a modern browser with microphone permission support.</span>';
+        return;
+      }
+
+      try {
+        stopMic(false);
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 1024;
+        microphone = audioContext.createMediaStreamSource(mediaStream);
+        microphone.connect(analyser);
+        smoothLevel = 0;
+        message.textContent = "Listening now. Audio is measured live only on this device.";
+        readMic();
+      } catch (error) {
+        levelWord.textContent = "No Mic";
+        levelNote.textContent = "Microphone permission was not allowed.";
+        message.innerHTML = '<span class="warning">Allow microphone access, then tap Start Mic again.</span>';
+      }
+    }
+
+    function stopMic(showReady = true) {
+      if (animationId) cancelAnimationFrame(animationId);
+      animationId = null;
+
+      if (microphone) microphone.disconnect();
+      microphone = null;
+
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(track => track.stop());
+      }
+      mediaStream = null;
+
+      if (audioContext && audioContext.state !== "closed") {
+        audioContext.close();
+      }
+      audioContext = null;
+      analyser = null;
+
+      smoothLevel = 0;
+      updateBars(0, "#dbe7f7");
+      statusRing.classList.remove("pulse");
+      if (showReady) {
+        setStatus("Ready", "Tap Start Mic to begin.", "var(--blue)", 0);
+        message.textContent = "Audio is only measured on this device. Nothing is saved or uploaded.";
+      }
+    }
+
+    startBtn.addEventListener("click", startMic);
+    stopBtn.addEventListener("click", () => stopMic(true));
+    sensitivity.addEventListener("input", setSensitivityLabel);
+    window.addEventListener("beforeunload", () => stopMic(false));
+
+    setSensitivityLabel();
+    updateBars(0, "#dbe7f7");
+  </script>
+</body>
+</html>

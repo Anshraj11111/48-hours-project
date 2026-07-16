@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Park Cleanliness Report</title>
+  <style>
+    :root {
+      --ink: #183047;
+      --muted: #5c7184;
+      --paper: #ffffff;
+      --cream: #fff7df;
+      --leaf: #35c46b;
+      --deep-leaf: #0d7f59;
+      --sky: #38a7ff;
+      --sun: #ffd24a;
+      --coral: #ff6b6b;
+      --violet: #8267ff;
+      --teal: #18c6b5;
+      --line: rgba(24, 48, 71, 0.14);
+      --shadow: 0 20px 55px rgba(24, 48, 71, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 210, 74, 0.46), transparent 25rem),
+        radial-gradient(circle at 86% 12%, rgba(56, 167, 255, 0.28), transparent 24rem),
+        radial-gradient(circle at 82% 90%, rgba(53, 196, 107, 0.28), transparent 24rem),
+        linear-gradient(135deg, #f7fcff 0%, #fff7df 50%, #effff7 100%);
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    svg {
+      width: 25px;
+      height: 25px;
+      stroke: currentColor;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .app {
+      min-height: 100vh;
+      min-height: 100dvh;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .brand {
+      min-height: 126px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, var(--deep-leaf), var(--teal));
+      color: #fff;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .brand::after {
+      content: "";
+      position: absolute;
+      right: -52px;
+      top: -52px;
+      width: 168px;
+      height: 168px;
+      border-radius: 50%;
+      background: rgba(255, 210, 74, 0.35);
+    }
+
+    .brand-mark {
+      position: relative;
+      z-index: 1;
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      border-radius: 24px;
+      background: var(--sun);
+      color: var(--ink);
+      box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.14);
+      flex: 0 0 auto;
+    }
+
+    .brand-mark svg {
+      width: 36px;
+      height: 36px;
+    }
+
+    .brand-copy {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.72rem, 6vw, 3rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      max-width: 46rem;
+      margin-top: 8px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: clamp(1rem, 3vw, 1.14rem);
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .score-card {
+      width: 168px;
+      min-height: 126px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 14px;
+      border-radius: 30px;
+      border: 4px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 8px 8px 0 rgba(24, 48, 71, 0.13);
+    }
+
+    .score-card strong {
+      display: block;
+      color: var(--deep-leaf);
+      font-size: 2.6rem;
+      line-height: 1;
+    }
+
+    .score-card span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 22px;
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 8px 8px 0 rgba(24, 48, 71, 0.1);
+    }
+
+    .stat-icon {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 17px;
+      border: 3px solid var(--ink);
+      color: #fff;
+      flex: 0 0 auto;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: clamp(1.25rem, 4vw, 1.7rem);
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 900;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.84fr) minmax(0, 1.16fr);
+      gap: 16px;
+      align-items: start;
+      min-height: 0;
+    }
+
+    .panel {
+      border-radius: 26px;
+      border: 3px solid rgba(24, 48, 71, 0.14);
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .form-panel,
+    .report-panel {
+      padding: 16px;
+    }
+
+    .form-panel {
+      position: sticky;
+      top: 14px;
+    }
+
+    .form-panel h2,
+    .report-panel h2 {
+      margin-bottom: 14px;
+      font-size: clamp(1.35rem, 4vw, 1.9rem);
+      line-height: 1.08;
+    }
+
+    form {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 56px;
+      padding: 10px 12px;
+      border: 3px solid rgba(24, 48, 71, 0.22);
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--ink);
+      outline: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+      line-height: 1.35;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 4px rgba(56, 167, 255, 0.18);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .issue-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .issue-card {
+      min-height: 92px;
+      padding: 11px;
+      display: grid;
+      gap: 7px;
+      place-items: center;
+      text-align: center;
+      border-radius: 20px;
+      border: 3px solid rgba(24, 48, 71, 0.2);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 0.98rem;
+      font-weight: 900;
+      box-shadow: 5px 5px 0 rgba(24, 48, 71, 0.08);
+    }
+
+    .issue-card .icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      color: #fff;
+    }
+
+    .issue-card.active {
+      border-color: var(--ink);
+      background: var(--cream);
+      box-shadow: 7px 7px 0 rgba(24, 48, 71, 0.13);
+      transform: translateY(-1px);
+    }
+
+    .severity {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .severity button {
+      min-height: 52px;
+      border-radius: 16px;
+      border: 3px solid rgba(24, 48, 71, 0.18);
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 900;
+    }
+
+    .severity button.active {
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .severity [data-severity="Low"].active {
+      background: var(--leaf);
+    }
+
+    .severity [data-severity="Medium"].active {
+      background: var(--sun);
+      color: var(--ink);
+    }
+
+    .severity [data-severity="High"].active {
+      background: var(--coral);
+    }
+
+    .button-row,
+    .report-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      min-height: 60px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 18px;
+      border: 3px solid var(--ink);
+      color: var(--ink);
+      font-size: 1.08rem;
+      font-weight: 900;
+      box-shadow: 6px 6px 0 rgba(24, 48, 71, 0.13);
+    }
+
+    .primary-btn {
+      background: var(--leaf);
+    }
+
+    .secondary-btn {
+      min-width: 60px;
+      background: #f1f8f5;
+    }
+
+    .message {
+      min-height: 26px;
+      margin-top: 12px;
+      color: #0d7f59;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .report-card {
+      min-height: 360px;
+      display: grid;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 24px;
+      border: 4px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 10px 10px 0 rgba(24, 48, 71, 0.11);
+    }
+
+    .report-head {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 3px solid var(--line);
+    }
+
+    .report-icon {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      border-radius: 22px;
+      border: 3px solid var(--ink);
+      color: #fff;
+      box-shadow: 6px 6px 0 rgba(24, 48, 71, 0.1);
+    }
+
+    .report-head h3 {
+      font-size: clamp(1.35rem, 5vw, 2rem);
+      line-height: 1;
+      overflow-wrap: anywhere;
+    }
+
+    .report-head p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .report-text {
+      min-height: 170px;
+      padding: 14px;
+      border-radius: 20px;
+      background: #f7fbff;
+      border: 3px solid rgba(24, 48, 71, 0.1);
+      color: var(--ink);
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.48;
+      white-space: pre-wrap;
+    }
+
+    .mini-note {
+      padding: 12px;
+      border-radius: 18px;
+      background: #fff3c8;
+      color: #695317;
+      font-size: 0.96rem;
+      font-weight: 850;
+      line-height: 1.35;
+    }
+
+    .saved {
+      margin-top: 16px;
+    }
+
+    .saved h2 {
+      margin-bottom: 10px;
+      font-size: 1.35rem;
+    }
+
+    .saved-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .saved-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      min-height: 76px;
+      padding: 12px;
+      border-radius: 18px;
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 6px 6px 0 rgba(24, 48, 71, 0.1);
+    }
+
+    .saved-dot {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      border: 3px solid var(--ink);
+      color: #fff;
+    }
+
+    .saved-item strong {
+      display: block;
+      font-size: 1.04rem;
+      overflow-wrap: anywhere;
+    }
+
+    .saved-item span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .tiny-btn {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      background: #ffe3e3;
+      color: var(--ink);
+    }
+
+    .empty {
+      min-height: 140px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 20px;
+      border-radius: 20px;
+      border: 3px dashed rgba(24, 48, 71, 0.27);
+      color: var(--muted);
+      font-weight: 900;
+      line-height: 1.35;
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        padding: 14px;
+      }
+
+      .topbar,
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .score-card {
+        width: 100%;
+        min-height: 92px;
+      }
+
+      .form-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .brand {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .two-col,
+      .issue-grid,
+      .severity,
+      .button-row,
+      .report-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .secondary-btn {
+        width: 100%;
+      }
+
+      .saved-item {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+
+      .tiny-btn {
+        grid-column: 1 / -1;
+        justify-self: end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <section class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 21s-7-4.4-7-10a7 7 0 0 1 14 0c0 5.6-7 10-7 10Z"></path>
+            <circle cx="12" cy="11" r="2.5"></circle>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>Park Cleanliness Report</h1>
+          <p>Select an issue, add the park location, and generate a clear report for teachers, volunteers, or park staff.</p>
+        </div>
+      </section>
+      <aside class="score-card">
+        <div>
+          <strong id="totalReports">0</strong>
+          <span>reports made</span>
+        </div>
+      </aside>
+    </header>
+
+    <section class="stats" aria-label="Report summary">
+      <article class="stat">
+        <div class="stat-icon" style="background: var(--leaf);" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M7 21c8 0 13-5 13-13V5h-3C9 5 4 10 4 18v3h3Z"></path>
+            <path d="M4 21 15 10"></path>
+          </svg>
+        </div>
+        <div>
+          <strong>Clean Park</strong>
+          <span>Student action</span>
+        </div>
+      </article>
+      <article class="stat">
+        <div class="stat-icon" style="background: var(--sky);" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 19V5"></path>
+            <path d="M4 19h16"></path>
+            <path d="m7 15 4-4 3 3 5-7"></path>
+          </svg>
+        </div>
+        <div>
+          <strong id="lastSeverity">Ready</strong>
+          <span>Current priority</span>
+        </div>
+      </article>
+      <article class="stat">
+        <div class="stat-icon" style="background: var(--violet);" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 4h14v16H5z"></path>
+            <path d="M8 8h8"></path>
+            <path d="M8 12h8"></path>
+            <path d="M8 16h5"></path>
+          </svg>
+        </div>
+        <div>
+          <strong>Auto Report</strong>
+          <span>Ready to copy</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="workspace">
+      <aside class="panel form-panel">
+        <h2>Report Details</h2>
+        <form id="reportForm">
+          <label>
+            Issue Type
+            <input type="hidden" id="issueType" value="Litter">
+            <div class="issue-grid" id="issueGrid"></div>
+          </label>
+
+          <div class="two-col">
+            <label>
+              Park Area
+              <select id="parkArea" required>
+                <option value="Main gate">Main gate</option>
+                <option value="Playground">Playground</option>
+                <option value="Walking track">Walking track</option>
+                <option value="Garden area">Garden area</option>
+                <option value="Benches">Benches</option>
+                <option value="Dustbin area">Dustbin area</option>
+                <option value="Water area">Water area</option>
+              </select>
+            </label>
+            <label>
+              Location Note
+              <input id="locationNote" maxlength="48" placeholder="near slide">
+            </label>
+          </div>
+
+          <label>
+            Priority
+            <input type="hidden" id="severity" value="Medium">
+            <div class="severity">
+              <button type="button" data-severity="Low">Low</button>
+              <button type="button" data-severity="Medium" class="active">Medium</button>
+              <button type="button" data-severity="High">High</button>
+            </div>
+          </label>
+
+          <label>
+            Extra Details
+            <textarea id="details" maxlength="160" placeholder="Example: Plastic bottles and wrappers are lying near the swing."></textarea>
+          </label>
+
+          <div class="button-row">
+            <button class="primary-btn" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 4h14v16H5z"></path>
+                <path d="M8 8h8"></path>
+                <path d="M8 12h8"></path>
+                <path d="M8 16h5"></path>
+              </svg>
+              Generate Report
+            </button>
+            <button class="secondary-btn" type="button" id="resetForm" title="Clear form" aria-label="Clear form">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 6 6 18"></path>
+                <path d="m6 6 12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </form>
+        <div class="message" id="message"></div>
+      </aside>
+
+      <section class="panel report-panel">
+        <h2>Generated Report</h2>
+        <article class="report-card">
+          <div class="report-head">
+            <div class="report-icon" id="reportIcon" style="background: var(--coral);" aria-hidden="true">
+              <svg viewBox="0 0 24 24" id="reportSvg">
+                <path d="M3 6h18"></path>
+                <path d="M8 6V4h8v2"></path>
+                <path d="m19 6-1 14H6L5 6"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 id="reportTitle">No report yet</h3>
+              <p id="reportMeta">Fill the form and press Generate Report.</p>
+            </div>
+          </div>
+          <div class="report-text" id="reportText">Your park cleanliness report will appear here.</div>
+          <div class="report-actions">
+            <button class="primary-btn" type="button" id="copyReport">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Copy Report
+            </button>
+            <button class="secondary-btn" type="button" id="saveReport">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path>
+                <path d="M17 21v-8H7v8"></path>
+                <path d="M7 3v5h8"></path>
+              </svg>
+              Save
+            </button>
+          </div>
+          <p class="mini-note">This app does not send reports online. Share the copied report with a teacher, parent, park volunteer, or local staff member.</p>
+        </article>
+
+        <section class="saved">
+          <h2>Saved Reports</h2>
+          <div class="saved-list" id="savedList"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <template id="emptyTemplate">
+    <div class="empty">No saved reports yet. Generate and save a report to keep it here on this device.</div>
+  </template>
+
+  <script>
+    const storageKey = "parkCleanlinessReport.saved";
+    const issues = [
+      {
+        name: "Litter",
+        color: "#ff6b6b",
+        icon: '<path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path>',
+        action: "Please arrange a cleanup and add reminders or bins near this spot."
+      },
+      {
+        name: "Overflowing Bin",
+        color: "#38a7ff",
+        icon: '<path d="M4 7h16"></path><path d="M7 7v13h10V7"></path><path d="M9 4h6l1 3H8z"></path><path d="M10 11v5"></path><path d="M14 11v5"></path>',
+        action: "Please empty the bin and check if an extra dustbin is needed."
+      },
+      {
+        name: "Dirty Water",
+        color: "#18c6b5",
+        icon: '<path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11Z"></path><path d="M9 15c1.5 1 4.5 1 6 0"></path>',
+        action: "Please inspect the water area and clean or block it if unsafe."
+      },
+      {
+        name: "Broken Bench",
+        color: "#8267ff",
+        icon: '<path d="M5 10h14"></path><path d="M7 10v8"></path><path d="M17 10v8"></path><path d="M4 14h16"></path><path d="M8 6h8"></path>',
+        action: "Please repair the bench or place a warning sign until it is fixed."
+      },
+      {
+        name: "Unsafe Glass",
+        color: "#ff9d42",
+        icon: '<path d="M12 2 4 21h16L12 2Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path>',
+        action: "Please remove the glass carefully using safety equipment."
+      },
+      {
+        name: "Bad Smell",
+        color: "#35c46b",
+        icon: '<path d="M7 21c8 0 13-5 13-13V5h-3C9 5 4 10 4 18v3h3Z"></path><path d="M4 21 15 10"></path>',
+        action: "Please check for waste, stagnant water, or blocked drains nearby."
+      }
+    ];
+
+    const state = {
+      saved: loadSaved(),
+      currentReport: "",
+      currentIssue: issues[0]
+    };
+
+    const issueGrid = document.querySelector("#issueGrid");
+    const issueType = document.querySelector("#issueType");
+    const parkArea = document.querySelector("#parkArea");
+    const locationNote = document.querySelector("#locationNote");
+    const severity = document.querySelector("#severity");
+    const details = document.querySelector("#details");
+    const reportTitle = document.querySelector("#reportTitle");
+    const reportMeta = document.querySelector("#reportMeta");
+    const reportText = document.querySelector("#reportText");
+    const reportIcon = document.querySelector("#reportIcon");
+    const reportSvg = document.querySelector("#reportSvg");
+    const message = document.querySelector("#message");
+    const savedList = document.querySelector("#savedList");
+    const totalReports = document.querySelector("#totalReports");
+    const lastSeverity = document.querySelector("#lastSeverity");
+    const emptyTemplate = document.querySelector("#emptyTemplate");
+
+    init();
+
+    function init() {
+      renderIssues();
+      renderSaved();
+      updateReportIcon(issues[0]);
+
+      document.querySelector("#reportForm").addEventListener("submit", generateReport);
+      document.querySelector("#resetForm").addEventListener("click", resetForm);
+      document.querySelector("#copyReport").addEventListener("click", copyReport);
+      document.querySelector("#saveReport").addEventListener("click", saveCurrentReport);
+
+      document.querySelectorAll("[data-severity]").forEach(button => {
+        button.addEventListener("click", () => {
+          severity.value = button.dataset.severity;
+          document.querySelectorAll("[data-severity]").forEach(item => item.classList.toggle("active", item === button));
+          lastSeverity.textContent = button.dataset.severity;
+        });
+      });
+    }
+
+    function renderIssues() {
+      issueGrid.innerHTML = "";
+      issues.forEach(issue => {
+        const button = document.createElement("button");
+        button.className = `issue-card${issue.name === issueType.value ? " active" : ""}`;
+        button.type = "button";
+        button.innerHTML = `
+          <span class="icon" style="background:${issue.color};">
+            <svg viewBox="0 0 24 24" aria-hidden="true">${issue.icon}</svg>
+          </span>
+          <span>${escapeHtml(issue.name)}</span>
+        `;
+        button.addEventListener("click", () => {
+          issueType.value = issue.name;
+          state.currentIssue = issue;
+          updateReportIcon(issue);
+          renderIssues();
+        });
+        issueGrid.appendChild(button);
+      });
+    }
+
+    function generateReport(event) {
+      event.preventDefault();
+      const now = new Date();
+      const issue = issues.find(item => item.name === issueType.value) || issues[0];
+      const area = parkArea.value;
+      const note = locationNote.value.trim();
+      const place = note ? `${area}, ${note}` : area;
+      const extra = details.value.trim();
+      const priority = severity.value;
+      const dateText = now.toLocaleString("en", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+      const report = [
+        `Park Cleanliness Report`,
+        `Issue: ${issue.name}`,
+        `Location: ${place}`,
+        `Priority: ${priority}`,
+        `Observed on: ${dateText}`,
+        ``,
+        `Details: ${extra || `A ${issue.name.toLowerCase()} issue was noticed in this area of the park.`}`,
+        ``,
+        `Suggested action: ${issue.action}`,
+        ``,
+        `Reported by: School student volunteer`
+      ].join("\n");
+
+      state.currentReport = report;
+      state.currentIssue = issue;
+      reportTitle.textContent = issue.name;
+      reportMeta.textContent = `${place} • ${priority} priority`;
+      reportText.textContent = report;
+      lastSeverity.textContent = priority;
+      updateReportIcon(issue);
+      showMessage("Report generated.");
+    }
+
+    async function copyReport() {
+      if (!state.currentReport) {
+        showMessage("Generate a report first.", true);
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(state.currentReport);
+        showMessage("Report copied.");
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(reportText);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        showMessage("Report selected. Use copy from your browser.");
+      }
+    }
+
+    function saveCurrentReport() {
+      if (!state.currentReport) {
+        showMessage("Generate a report first.", true);
+        return;
+      }
+
+      const item = {
+        id: String(Date.now()),
+        issue: state.currentIssue.name,
+        color: state.currentIssue.color,
+        icon: state.currentIssue.icon,
+        location: reportMeta.textContent,
+        text: state.currentReport
+      };
+      state.saved.unshift(item);
+      state.saved = state.saved.slice(0, 6);
+      saveSaved();
+      renderSaved();
+      showMessage("Report saved on this device.");
+    }
+
+    function renderSaved() {
+      totalReports.textContent = state.saved.length;
+      savedList.innerHTML = "";
+      if (!state.saved.length) {
+        savedList.appendChild(emptyTemplate.content.cloneNode(true));
+        return;
+      }
+
+      state.saved.forEach(item => {
+        const row = document.createElement("article");
+        row.className = "saved-item";
+        row.innerHTML = `
+          <div class="saved-dot" style="background:${item.color};">
+            <svg viewBox="0 0 24 24" aria-hidden="true">${item.icon}</svg>
+          </div>
+          <div>
+            <strong>${escapeHtml(item.issue)}</strong>
+            <span>${escapeHtml(item.location)}</span>
+          </div>
+          <button class="tiny-btn" type="button" title="Delete report" aria-label="Delete ${escapeHtml(item.issue)} report" data-delete="${item.id}">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18"></path>
+              <path d="M8 6V4h8v2"></path>
+              <path d="m19 6-1 14H6L5 6"></path>
+            </svg>
+          </button>
+        `;
+        row.addEventListener("click", event => {
+          if (event.target.closest("button")) return;
+          state.currentReport = item.text;
+          state.currentIssue = issues.find(issue => issue.name === item.issue) || issues[0];
+          reportTitle.textContent = item.issue;
+          reportMeta.textContent = item.location;
+          reportText.textContent = item.text;
+          updateReportIcon(state.currentIssue);
+        });
+        savedList.appendChild(row);
+      });
+
+      savedList.querySelectorAll("[data-delete]").forEach(button => {
+        button.addEventListener("click", () => {
+          state.saved = state.saved.filter(item => item.id !== button.dataset.delete);
+          saveSaved();
+          renderSaved();
+        });
+      });
+    }
+
+    function updateReportIcon(issue) {
+      reportIcon.style.background = issue.color;
+      reportSvg.innerHTML = issue.icon;
+    }
+
+    function resetForm() {
+      document.querySelector("#reportForm").reset();
+      issueType.value = "Litter";
+      severity.value = "Medium";
+      state.currentIssue = issues[0];
+      document.querySelectorAll("[data-severity]").forEach(item => item.classList.toggle("active", item.dataset.severity === "Medium"));
+      renderIssues();
+      updateReportIcon(issues[0]);
+      lastSeverity.textContent = "Ready";
+      showMessage("");
+    }
+
+    function showMessage(text, isError = false) {
+      message.textContent = text;
+      message.style.color = isError ? "#b3261e" : "#0d7f59";
+    }
+
+    function loadSaved() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        return saved ? JSON.parse(saved) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSaved() {
+      localStorage.setItem(storageKey, JSON.stringify(state.saved));
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+  </script>
+</body>
+</html>

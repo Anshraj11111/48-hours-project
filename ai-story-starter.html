@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Story Starter</title>
+  <style>
+    :root {
+      --bg: #fff9f5;
+      --surface: #ffffff;
+      --text: #17233f;
+      --muted: #60718f;
+      --blue: #3f95ff;
+      --green: #36c98b;
+      --pink: #ff6fae;
+      --yellow: #ffd15c;
+      --orange: #ff9348;
+      --purple: #7a6cff;
+      --shadow: 0 20px 45px rgba(23, 35, 63, 0.13);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255, 111, 174, 0.20), transparent 24%),
+        radial-gradient(circle at bottom right, rgba(122, 108, 255, 0.18), transparent 24%),
+        linear-gradient(180deg, #fffdf9 0%, #fff0e2 100%);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1120px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+    }
+
+    .hero, .panel, .story-card, .footer {
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid rgba(23, 35, 63, 0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.35rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      font-weight: 700;
+    }
+
+    .badge {
+      min-height: 58px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: #fff5ce;
+      border: 3px solid rgba(255, 209, 92, 0.48);
+      display: inline-flex;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .word-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: 900;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 3px solid rgba(23, 35, 63, 0.12);
+      border-radius: 18px;
+      padding: 14px 15px;
+      min-height: 56px;
+      background: #f8fbff;
+      color: var(--text);
+      outline: none;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    textarea {
+      min-height: 160px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
+      background: #ffffff;
+    }
+
+    .hint {
+      margin: 0;
+      padding: 14px;
+      border-radius: 18px;
+      background: #fff8df;
+      color: #755200;
+      border: 3px solid rgba(255, 209, 92, 0.36);
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .primary, .secondary {
+      min-height: 68px;
+      border-radius: 20px;
+      color: #fff;
+      font-weight: 950;
+      font-size: 1.12rem;
+      box-shadow: 0 14px 24px rgba(23, 35, 63, 0.14);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #287cff, #7a6cff);
+    }
+
+    .secondary {
+      background: linear-gradient(135deg, #ff6fae, #ff9348);
+    }
+
+    .story-card {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .story-title {
+      min-height: 118px;
+      padding: 18px;
+      border-radius: 24px;
+      display: grid;
+      align-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, #ff6fae, #7a6cff);
+      box-shadow: inset 0 -10px 0 rgba(23, 35, 63, 0.08);
+    }
+
+    .story-title p {
+      margin: 0;
+      font-weight: 950;
+      font-size: clamp(1.7rem, 5vw, 3.2rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .story-output {
+      min-height: 360px;
+      padding: 20px;
+      border-radius: 22px;
+      background: #f8fbff;
+      border: 3px solid rgba(23, 35, 63, 0.08);
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .story-output p {
+      margin: 0;
+      color: var(--text);
+      font-size: clamp(1.2rem, 2.6vw, 1.55rem);
+      line-height: 1.48;
+      font-weight: 750;
+    }
+
+    .chips {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: #eaf7ff;
+      color: #2367ba;
+      font-weight: 950;
+    }
+
+    .starter-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .mini-btn {
+      min-height: 54px;
+      border-radius: 18px;
+      background: #17233f;
+      color: #fff;
+      font-weight: 950;
+    }
+
+    .footer {
+      padding: 16px 18px;
+      color: var(--muted);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer strong {
+      color: var(--text);
+      font-weight: 950;
+    }
+
+    @media (max-width: 850px) {
+      .app {
+        padding: 12px;
+      }
+
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .word-grid, .button-row, .starter-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .badge {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero" aria-labelledby="appTitle">
+      <div>
+        <h1 id="appTitle">AI Story Starter</h1>
+        <p>Enter three words and generate a creative opening for your next story.</p>
+      </div>
+      <div class="badge" aria-label="Best for Class 9 to 12">Best for Class 9-12</div>
+    </section>
+
+    <section class="main-grid">
+      <section class="panel">
+        <h2>Story Ingredients</h2>
+        <div class="word-grid">
+          <div class="field">
+            <label for="wordOne">Word 1</label>
+            <input id="wordOne" type="text" maxlength="24" value="clock" />
+          </div>
+          <div class="field">
+            <label for="wordTwo">Word 2</label>
+            <input id="wordTwo" type="text" maxlength="24" value="monsoon" />
+          </div>
+          <div class="field">
+            <label for="wordThree">Word 3</label>
+            <input id="wordThree" type="text" maxlength="24" value="secret" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="genre">Genre</label>
+          <select id="genre">
+            <option>Mystery</option>
+            <option>Adventure</option>
+            <option>Science Fiction</option>
+            <option>Comedy</option>
+            <option>Fantasy</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="apiKey">API Key</label>
+          <input id="apiKey" type="password" placeholder="Optional demo field" />
+        </div>
+
+        <p class="hint">This classroom-safe version works offline. The API key field is only a demo placeholder and is not sent anywhere.</p>
+
+        <div class="button-row">
+          <button class="primary" id="generateBtn" type="button">Generate Story</button>
+          <button class="secondary" id="clearBtn" type="button">Clear Words</button>
+        </div>
+      </section>
+
+      <section class="story-card">
+        <div class="story-title">
+          <p id="storyTitle">The Clock in the Monsoon</p>
+        </div>
+
+        <div class="story-output" aria-live="polite">
+          <div class="chips" id="chips">
+            <span class="chip">clock</span>
+            <span class="chip">monsoon</span>
+            <span class="chip">secret</span>
+          </div>
+          <p id="storyText">When the first monsoon cloud swallowed the school tower, the old clock started ticking backward. Nobody noticed except Anika, who found a secret note tucked behind the notice board: Meet me before the last bell rings twice.</p>
+        </div>
+
+        <div class="starter-actions">
+          <button class="mini-btn" id="twistBtn" type="button">Add Twist</button>
+          <button class="mini-btn" id="dialogueBtn" type="button">Add Dialogue</button>
+          <button class="mini-btn" id="copyBtn" type="button">Copy Story</button>
+        </div>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <strong>Offline creative writing tool.</strong>
+      <span>No external API calls, no login, no backend, and no database.</span>
+    </footer>
+  </main>
+
+  <script>
+    const wordOne = document.getElementById("wordOne");
+    const wordTwo = document.getElementById("wordTwo");
+    const wordThree = document.getElementById("wordThree");
+    const genre = document.getElementById("genre");
+    const apiKey = document.getElementById("apiKey");
+    const generateBtn = document.getElementById("generateBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const twistBtn = document.getElementById("twistBtn");
+    const dialogueBtn = document.getElementById("dialogueBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const storyTitle = document.getElementById("storyTitle");
+    const storyText = document.getElementById("storyText");
+    const chips = document.getElementById("chips");
+
+    const names = ["Anika", "Kabir", "Meera", "Rohan", "Tara", "Dev"];
+    const places = ["school library", "science lab", "empty corridor", "old playground", "assembly hall"];
+    const templates = {
+      Mystery: [
+        "Nobody believed {name} when the {one} appeared inside the {place} during the {two}. Then a {three} message flashed across the blackboard, naming the one student who had vanished before attendance.",
+        "The day began normally until the {one} was found locked in the principal's cupboard. Outside, the {two} beat against the windows, and {name} realized the {three} was not a rumor after all."
+      ],
+      Adventure: [
+        "{name} had only packed a notebook, a snack, and a broken {one}. By noon, the {two} had turned the road into a river, and the map marked with a {three} symbol began to glow.",
+        "At the edge of the {place}, {name} discovered a {one} buried under wet leaves. The {two} was getting stronger, but the {three} trail was too exciting to ignore."
+      ],
+      "Science Fiction": [
+        "The {one} on the classroom wall stopped at exactly 9:12. A silver {two} rolled across the sky, and {name} heard a machine whisper the {three} code from inside the {place}.",
+        "When {name} touched the {one}, the {place} unfolded into a room of blue light. The {two} outside froze midair, and the word {three} blinked on every screen."
+      ],
+      Comedy: [
+        "{name} knew the day would be strange when a {one} fell out of the teacher's bag and blamed the {two}. By lunch, the whole {place} was searching for the {three} snack thief.",
+        "The school announcement was clear: nobody should touch the {one}. Naturally, {name} touched it, the {two} started singing, and the {three} plan became everyone's problem."
+      ],
+      Fantasy: [
+        "Under the stairs near the {place}, {name} found a {one} warm as sunlight. The {two} outside carried silver sparks, and an ancient {three} promise woke beneath the floor.",
+        "The {one} chose {name} just before the {two} covered the school gates. A hidden door opened in the {place}, revealing the {three} kingdom students only whispered about."
+      ]
+    };
+
+    function clean(value, fallback) {
+      return value.trim().toLowerCase() || fallback;
+    }
+
+    function titleCase(text) {
+      return text.replace(/\b\w/g, letter => letter.toUpperCase());
+    }
+
+    function randomFrom(items) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function fillTemplate(template, words) {
+      return template
+        .replaceAll("{one}", words.one)
+        .replaceAll("{two}", words.two)
+        .replaceAll("{three}", words.three)
+        .replaceAll("{name}", randomFrom(names))
+        .replaceAll("{place}", randomFrom(places));
+    }
+
+    function currentWords() {
+      return {
+        one: clean(wordOne.value, "clock"),
+        two: clean(wordTwo.value, "monsoon"),
+        three: clean(wordThree.value, "secret")
+      };
+    }
+
+    function renderChips(words) {
+      chips.innerHTML = "";
+      [words.one, words.two, words.three, genre.value].forEach(word => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = word;
+        chips.appendChild(chip);
+      });
+    }
+
+    function generateStory() {
+      const words = currentWords();
+      const options = templates[genre.value];
+      storyTitle.textContent = titleCase(`The ${words.one} and the ${words.three}`);
+      storyText.textContent = fillTemplate(randomFrom(options), words);
+      renderChips(words);
+      apiKey.value = "";
+    }
+
+    function addTwist() {
+      const words = currentWords();
+      storyText.textContent += ` But just as the final bell rang, everyone discovered the ${words.three} had been hiding inside the ${words.one} all along.`;
+    }
+
+    function addDialogue() {
+      const words = currentWords();
+      storyText.textContent += ` "Tell me the truth," someone whispered. "What does the ${words.two} have to do with the ${words.three}?"`;
+    }
+
+    async function copyStory() {
+      const text = `${storyTitle.textContent}\n\n${storyText.textContent}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "Copied";
+      } catch (error) {
+        copyBtn.textContent = "Select Text";
+      }
+      window.setTimeout(() => {
+        copyBtn.textContent = "Copy Story";
+      }, 900);
+    }
+
+    generateBtn.addEventListener("click", generateStory);
+    clearBtn.addEventListener("click", () => {
+      wordOne.value = "";
+      wordTwo.value = "";
+      wordThree.value = "";
+      wordOne.focus();
+    });
+    twistBtn.addEventListener("click", addTwist);
+    dialogueBtn.addEventListener("click", addDialogue);
+    copyBtn.addEventListener("click", copyStory);
+  </script>
+</body>
+</html>

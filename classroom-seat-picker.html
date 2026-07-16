@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classroom Seat Picker</title>
+  <style>
+    :root {
+      --bg: #f7fbff;
+      --surface: #ffffff;
+      --text: #17233f;
+      --muted: #60718f;
+      --blue: #3f95ff;
+      --green: #36c98b;
+      --pink: #ff6fae;
+      --yellow: #ffd15c;
+      --orange: #ff9348;
+      --shadow: 0 20px 45px rgba(23, 35, 63, 0.13);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(63, 149, 255, 0.22), transparent 24%),
+        radial-gradient(circle at bottom right, rgba(54, 201, 139, 0.20), transparent 24%),
+        linear-gradient(180deg, #fbfdff 0%, #eef8ff 100%);
+    }
+
+    button, textarea, input, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1180px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+    }
+
+    .hero, .panel, .seat, .footer {
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid rgba(23, 35, 63, 0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.35rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      font-weight: 700;
+    }
+
+    .badge {
+      min-height: 58px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: #fff5ce;
+      border: 3px solid rgba(255, 209, 92, 0.48);
+      display: inline-flex;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: 900;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      border: 3px solid rgba(23, 35, 63, 0.12);
+      border-radius: 18px;
+      padding: 14px 15px;
+      min-height: 56px;
+      background: #f8fbff;
+      color: var(--text);
+      outline: none;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    textarea {
+      min-height: 230px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      border-color: var(--blue);
+      background: #ffffff;
+    }
+
+    .size-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .primary, .secondary {
+      min-height: 68px;
+      border-radius: 20px;
+      color: #fff;
+      font-weight: 950;
+      font-size: 1.12rem;
+      box-shadow: 0 14px 24px rgba(23, 35, 63, 0.14);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #287cff, #36c98b);
+    }
+
+    .secondary {
+      background: linear-gradient(135deg, #ff6fae, #ff9348);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      min-height: 86px;
+      border-radius: 18px;
+      padding: 12px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: #f7fbff;
+      border: 3px solid rgba(23, 35, 63, 0.07);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.8rem;
+      line-height: 1;
+      font-weight: 950;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 850;
+    }
+
+    .board-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .teacher-desk {
+      min-height: 58px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: #17233f;
+      color: #fff;
+      font-weight: 950;
+      font-size: 1.08rem;
+    }
+
+    .seat-grid {
+      display: grid;
+      grid-template-columns: repeat(var(--cols), minmax(82px, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .seat {
+      min-height: 104px;
+      padding: 12px;
+      border-radius: 22px;
+      display: grid;
+      gap: 8px;
+      align-content: center;
+      text-align: center;
+      overflow: hidden;
+      box-shadow: none;
+    }
+
+    .seat-number {
+      width: fit-content;
+      margin: 0 auto;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      color: rgba(23, 35, 63, 0.76);
+      font-weight: 950;
+      font-size: 0.82rem;
+    }
+
+    .student {
+      color: #fff;
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      font-weight: 950;
+      line-height: 1.12;
+      overflow-wrap: anywhere;
+    }
+
+    .empty-seat .student {
+      color: var(--muted);
+    }
+
+    .empty-seat {
+      background: #f7fbff;
+      border-style: dashed;
+    }
+
+    .message {
+      min-height: 58px;
+      padding: 14px;
+      border-radius: 18px;
+      display: grid;
+      align-items: center;
+      background: #fff8df;
+      color: #735100;
+      font-weight: 850;
+      border: 3px solid rgba(255, 209, 92, 0.35);
+    }
+
+    .footer {
+      padding: 16px 18px;
+      color: var(--muted);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer strong {
+      color: var(--text);
+      font-weight: 950;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        padding: 12px;
+      }
+
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .button-row, .size-grid, .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .seat-grid {
+        grid-template-columns: repeat(var(--mobile-cols), minmax(0, 1fr));
+      }
+
+      .badge {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero" aria-labelledby="appTitle">
+      <div>
+        <h1 id="appTitle">Classroom Seat Picker</h1>
+        <p>Enter student names, choose a classroom grid, and randomly assign seats.</p>
+      </div>
+      <div class="badge" aria-label="Best for Class 9 to 12">Best for Class 9-12</div>
+    </section>
+
+    <section class="main-grid">
+      <section class="panel">
+        <h2>Student List</h2>
+        <div class="field">
+          <label for="names">Names, one per line</label>
+          <textarea id="names">Aarav
+Diya
+Kabir
+Meera
+Rohan
+Anaya
+Ishaan
+Sara
+Vihaan
+Tara
+Dev
+Nisha</textarea>
+        </div>
+
+        <div class="size-grid">
+          <div class="field">
+            <label for="rows">Rows</label>
+            <select id="rows">
+              <option>3</option>
+              <option selected>4</option>
+              <option>5</option>
+              <option>6</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cols">Columns</label>
+            <select id="cols">
+              <option>3</option>
+              <option selected>4</option>
+              <option>5</option>
+              <option>6</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button class="primary" id="shuffleBtn" type="button">Assign Seats</button>
+          <button class="secondary" id="clearBtn" type="button">Clear Names</button>
+        </div>
+
+        <div class="stats" aria-label="Classroom seating stats">
+          <div class="stat">
+            <div>
+              <strong id="studentCount">12</strong>
+              <span>Students</span>
+            </div>
+          </div>
+          <div class="stat">
+            <div>
+              <strong id="seatCount">16</strong>
+              <span>Seats</span>
+            </div>
+          </div>
+          <div class="stat">
+            <div>
+              <strong id="emptyCount">4</strong>
+              <span>Empty</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="message" id="message">Ready to shuffle the classroom.</div>
+      </section>
+
+      <section class="panel">
+        <div class="board-top">
+          <h2>Seating Grid</h2>
+          <div class="teacher-desk">Teacher Desk</div>
+        </div>
+        <div class="seat-grid" id="seatGrid" style="--cols: 4; --mobile-cols: 2;"></div>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <strong>Offline random picker.</strong>
+      <span>No login, no database, and no setup needed.</span>
+    </footer>
+  </main>
+
+  <script>
+    const namesInput = document.getElementById("names");
+    const rowsInput = document.getElementById("rows");
+    const colsInput = document.getElementById("cols");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const seatGrid = document.getElementById("seatGrid");
+    const studentCount = document.getElementById("studentCount");
+    const seatCount = document.getElementById("seatCount");
+    const emptyCount = document.getElementById("emptyCount");
+    const message = document.getElementById("message");
+
+    const colors = ["#3f95ff", "#36c98b", "#ff6fae", "#ff9348", "#7a6cff", "#15b8c7"];
+
+    function getNames() {
+      return namesInput.value
+        .split(/\n|,/)
+        .map(name => name.trim())
+        .filter(Boolean);
+    }
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateStats(names, seats) {
+      studentCount.textContent = names.length;
+      seatCount.textContent = seats;
+      emptyCount.textContent = Math.max(0, seats - names.length);
+    }
+
+    function renderSeats(randomize) {
+      const rows = Number(rowsInput.value);
+      const cols = Number(colsInput.value);
+      const totalSeats = rows * cols;
+      const names = getNames();
+      const assigned = randomize ? shuffle(names) : names;
+      seatGrid.innerHTML = "";
+      seatGrid.style.setProperty("--cols", cols);
+      seatGrid.style.setProperty("--mobile-cols", Math.min(cols, 2));
+      updateStats(names, totalSeats);
+
+      for (let index = 0; index < totalSeats; index += 1) {
+        const name = assigned[index];
+        const seat = document.createElement("article");
+        seat.className = name ? "seat" : "seat empty-seat";
+        if (name) seat.style.background = colors[index % colors.length];
+        seat.innerHTML = `
+          <div class="seat-number">Seat ${index + 1}</div>
+          <div class="student">${name || "Empty"}</div>
+        `;
+        seatGrid.appendChild(seat);
+      }
+
+      if (names.length === 0) {
+        message.textContent = "Add names to create a seating chart.";
+      } else if (names.length > totalSeats) {
+        message.textContent = `${names.length - totalSeats} student(s) do not fit. Add more rows or columns.`;
+      } else if (randomize) {
+        message.textContent = "Seats assigned randomly. Tap again for a new arrangement.";
+      } else {
+        message.textContent = "Ready to shuffle the classroom.";
+      }
+    }
+
+    shuffleBtn.addEventListener("click", () => renderSeats(true));
+    clearBtn.addEventListener("click", () => {
+      namesInput.value = "";
+      renderSeats(false);
+      namesInput.focus();
+    });
+    namesInput.addEventListener("input", () => renderSeats(false));
+    rowsInput.addEventListener("change", () => renderSeats(false));
+    colsInput.addEventListener("change", () => renderSeats(false));
+
+    renderSeats(false);
+  </script>
+</body>
+</html>

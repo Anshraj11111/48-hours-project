@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pocket Money Budget Tracker</title>
+  <style>
+    :root {
+      --bg: #eff6ff;
+      --surface: #ffffff;
+      --primary: #2563eb;
+      --primary-soft: #bfdbfe;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --text: #0f172a;
+      --muted: #475569;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 30%),
+                  radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.12), transparent 30%),
+                  var(--bg);
+      color: var(--text);
+      padding: 18px;
+    }
+
+    .page {
+      max-width: 1024px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .top-cards {
+      display: grid;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 880px) {
+      .top-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+    }
+
+    .card p {
+      margin: 0;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      margin-top: 16px;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-label {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .content-grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    @media (min-width: 960px) {
+      .content-grid {
+        grid-template-columns: 1fr 0.9fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(15, 23, 42, 0.05);
+    }
+
+    .panel h2 {
+      margin: 0 0 18px;
+      font-size: 1.35rem;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .form-field {
+      display: grid;
+      gap: 10px;
+    }
+
+    .form-field label {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      background: #f8fafc;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .button-row {
+      display: grid;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .button {
+      border: none;
+      border-radius: 999px;
+      padding: 16px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .button-primary {
+      background: linear-gradient(135deg, var(--primary), #3b82f6);
+      color: white;
+    }
+
+    .button-secondary {
+      background: white;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+    }
+
+    .transaction-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .transaction-item {
+      display: grid;
+      gap: 10px;
+      padding: 16px;
+      border-radius: 20px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      position: relative;
+    }
+
+    .transaction-item.income {
+      border-left: 6px solid var(--accent);
+    }
+
+    .transaction-item.expense {
+      border-left: 6px solid var(--danger);
+    }
+
+    .transaction-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .transaction-row strong {
+      font-size: 1rem;
+    }
+
+    .transaction-row small {
+      color: var(--muted);
+    }
+
+    .delete-button {
+      border: none;
+      background: #ef4444;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background 0.2s ease;
+    }
+
+    .delete-button:hover {
+      background: #dc2626;
+    }
+
+    .info-box {
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0.08), rgba(37, 99, 235, 0.02));
+      border: 1px solid rgba(37, 99, 235, 0.12);
+      border-radius: 20px;
+      padding: 18px;
+      color: var(--text);
+      margin-top: 16px;
+    }
+
+    .info-box p {
+      margin: 0;
+      line-height: 1.7;
+    }
+
+    .empty-state {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px dashed #cbd5e1;
+      background: #ffffff;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .balance-positive {
+      color: var(--accent);
+    }
+
+    .balance-negative {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Pocket Money Budget Tracker</h1>
+      <p>Track income, expenses, and your running balance with a student-friendly budget planner for class 7–10.</p>
+    </header>
+
+    <section class="top-cards">
+      <div class="card">
+        <h2>Balance</h2>
+        <p>Your current pocket money balance.</p>
+        <div id="balanceValue" class="stat-value">₹0.00</div>
+        <div id="balanceLabel" class="stat-label">Start adding income and expenses.</div>
+      </div>
+      <div class="card">
+        <h2>Total Income</h2>
+        <p>Money you added as allowance or pocket cash.</p>
+        <div id="incomeValue" class="stat-value">₹0.00</div>
+      </div>
+      <div class="card">
+        <h2>Total Expense</h2>
+        <p>Money spent on snacks, stationery, or fun.</p>
+        <div id="expenseValue" class="stat-value">₹0.00</div>
+      </div>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel">
+        <h2>Add Transaction</h2>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="transactionTitle">What is it for?</label>
+            <input id="transactionTitle" type="text" placeholder="Pocket allowance, school lunch, gift" />
+          </div>
+          <div class="form-field">
+            <label for="transactionType">Type</label>
+            <select id="transactionType">
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="transactionAmount">Amount (₹)</label>
+            <input id="transactionAmount" type="number" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <div class="form-field">
+            <label for="transactionDate">Date</label>
+            <input id="transactionDate" type="date" />
+          </div>
+        </div>
+        <div class="button-row">
+          <button class="button button-primary" id="saveButton">Save Transaction</button>
+          <button class="button button-secondary" id="clearButton">Clear All</button>
+        </div>
+        <div class="info-box">
+          <p>Use this tracker to see how your allowance changes over time and learn good money habits by saving more than you spend.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Transaction History</h2>
+        <div id="transactionList" class="transaction-list"></div>
+        <div id="emptyState" class="empty-state">No transactions yet. Add your first income or expense to start tracking.</div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pocketMoneyBudgetTracker.transactions';
+    const titleInput = document.getElementById('transactionTitle');
+    const typeSelect = document.getElementById('transactionType');
+    const amountInput = document.getElementById('transactionAmount');
+    const dateInput = document.getElementById('transactionDate');
+    const saveButton = document.getElementById('saveButton');
+    const clearButton = document.getElementById('clearButton');
+    const balanceValue = document.getElementById('balanceValue');
+    const balanceLabel = document.getElementById('balanceLabel');
+    const incomeValue = document.getElementById('incomeValue');
+    const expenseValue = document.getElementById('expenseValue');
+    const transactionList = document.getElementById('transactionList');
+    const emptyState = document.getElementById('emptyState');
+
+    function getTransactions() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      try {
+        return saved ? JSON.parse(saved) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveTransactions(transactions) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    }
+
+    function formatCurrency(amount) {
+      return `₹${amount.toFixed(2)}`;
+    }
+
+    function updateStats() {
+      const transactions = getTransactions();
+      const income = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+      const expense = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+      const balance = income - expense;
+
+      balanceValue.textContent = formatCurrency(balance);
+      incomeValue.textContent = formatCurrency(income);
+      expenseValue.textContent = formatCurrency(expense);
+
+      if (balance >= 0) {
+        balanceLabel.textContent = 'Great job! Your pocket money is positive.';
+        balanceValue.classList.add('balance-positive');
+        balanceValue.classList.remove('balance-negative');
+      } else {
+        balanceLabel.textContent = 'Watch your spending and try to save more than you spend.';
+        balanceValue.classList.add('balance-negative');
+        balanceValue.classList.remove('balance-positive');
+      }
+    }
+
+    function renderTransactions() {
+      const transactions = getTransactions();
+      transactionList.innerHTML = '';
+      emptyState.style.display = transactions.length ? 'none' : 'block';
+
+      if (!transactions.length) {
+        return;
+      }
+
+      transactions.slice().reverse().forEach((transaction, index) => {
+        const item = document.createElement('div');
+        item.className = `transaction-item ${transaction.type}`;
+
+        const titleLine = document.createElement('div');
+        titleLine.className = 'transaction-row';
+        const title = document.createElement('strong');
+        title.textContent = transaction.title;
+        const amount = document.createElement('span');
+        amount.textContent = `${transaction.type === 'income' ? '+' : '-'}${formatCurrency(transaction.amount)}`;
+        titleLine.appendChild(title);
+        titleLine.appendChild(amount);
+
+        const detailLine = document.createElement('div');
+        detailLine.className = 'transaction-row';
+        const type = document.createElement('small');
+        type.textContent = `Type: ${transaction.type === 'income' ? 'Income' : 'Expense'}`;
+        const date = document.createElement('small');
+        date.textContent = transaction.date;
+        detailLine.appendChild(type);
+        detailLine.appendChild(date);
+
+        const deleteButton = document.createElement('button');
+        deleteButton.className = 'delete-button';
+        deleteButton.textContent = 'Delete';
+        deleteButton.addEventListener('click', () => {
+          removeTransaction(transactions.length - 1 - index);
+        });
+
+        item.appendChild(titleLine);
+        item.appendChild(detailLine);
+        item.appendChild(deleteButton);
+        transactionList.appendChild(item);
+      });
+    }
+
+    function addTransaction() {
+      const title = titleInput.value.trim();
+      const type = typeSelect.value;
+      const amount = Number(amountInput.value);
+      const date = dateInput.value;
+
+      if (!title || !amount || amount <= 0 || !date) {
+        alert('Please enter a title, positive amount, and date.');
+        return;
+      }
+
+      const transactions = getTransactions();
+      transactions.push({ title, type, amount, date });
+      saveTransactions(transactions);
+      updateStats();
+      renderTransactions();
+      titleInput.value = '';
+      amountInput.value = '';
+      dateInput.value = '';
+      titleInput.focus();
+    }
+
+    function removeTransaction(index) {
+      const transactions = getTransactions();
+      transactions.splice(index, 1);
+      saveTransactions(transactions);
+      updateStats();
+      renderTransactions();
+    }
+
+    function clearAllTransactions() {
+      if (confirm('Delete all saved transactions?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        updateStats();
+        renderTransactions();
+      }
+    }
+
+    saveButton.addEventListener('click', addTransaction);
+    clearButton.addEventListener('click', clearAllTransactions);
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
+        event.preventDefault();
+        addTransaction();
+      }
+    });
+
+    updateStats();
+    renderTransactions();
+  </script>
+</body>
+</html>

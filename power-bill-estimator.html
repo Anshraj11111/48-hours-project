@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Power Bill Estimator</title>
+  <style>
+    :root {
+      --bg: #f6fbff;
+      --surface: #ffffff;
+      --text: #11243d;
+      --muted: #5e7793;
+      --blue: #4f97ff;
+      --green: #22c0a4;
+      --yellow: #ffcc4d;
+      --pink: #ff6cac;
+      --shadow: 0 22px 45px rgba(17, 36, 63, 0.12);
+      --radius: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      background: radial-gradient(circle at top left, rgba(79, 151, 255, 0.18), transparent 22%),
+                  radial-gradient(circle at bottom right, rgba(255, 108, 172, 0.16), transparent 18%),
+                  linear-gradient(180deg, #f8fbff 0%, #eef6ff 100%);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      gap: 18px;
+      min-height: 100vh;
+    }
+
+    .hero {
+      padding: 24px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.96);
+      border: 2px solid rgba(17, 36, 63, 0.08);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .hero-title h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.02;
+    }
+
+    .hero-title p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 48rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.95);
+      border: 2px solid rgba(79, 151, 255, 0.18);
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .badge span {
+      display: inline-flex;
+      width: 44px;
+      height: 44px;
+      justify-content: center;
+      align-items: center;
+      border-radius: 16px;
+      background: rgba(255, 204, 77, 0.24);
+      color: #a87010;
+      font-size: 1.25rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      padding: 18px;
+      border-radius: 24px;
+      background: var(--surface);
+      border: 2px solid rgba(17, 36, 63, 0.08);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 8px;
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: clamp(1.8rem, 3vw, 2.3rem);
+      line-height: 1;
+      margin: 0;
+    }
+
+    .stat-card span {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.4fr 0.85fr;
+      gap: 18px;
+    }
+
+    .panel {
+      padding: 22px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.96);
+      border: 2px solid rgba(17, 36, 63, 0.08);
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2 {
+      margin: 0 0 16px;
+      font-size: clamp(1.5rem, 3vw, 1.9rem);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 2.5fr 1fr 1fr 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .input-row label {
+      display: grid;
+      gap: 8px;
+      font-weight: 800;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .input-row input,
+    .input-row select {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 16px;
+      border: 2px solid rgba(17, 36, 63, 0.12);
+      background: #f7fbff;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .input-row input:focus,
+    .input-row select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(79, 151, 255, 0.15);
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .button-row button {
+      min-height: 62px;
+      border-radius: 18px;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #fff;
+      transition: transform 0.18s ease;
+    }
+
+    .button-row button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary-btn { background: linear-gradient(135deg, var(--blue), var(--green)); }
+    .secondary-btn { background: linear-gradient(135deg, var(--pink), var(--yellow)); color: var(--text); }
+
+    .appliance-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.96rem;
+    }
+
+    .appliance-table th,
+    .appliance-table td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(17, 36, 63, 0.08);
+    }
+
+    .appliance-table th {
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+    }
+
+    .appliance-row {
+      display: grid;
+      grid-template-columns: auto auto auto auto auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .appliance-row input,
+    .appliance-row select {
+      min-height: 52px;
+      border-radius: 16px;
+      border: 2px solid rgba(17, 36, 63, 0.12);
+      background: #f7fbff;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    .action-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 108, 172, 0.18);
+      color: var(--pink);
+      border: 2px solid rgba(255, 108, 172, 0.25);
+    }
+
+    .summary-card {
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.95);
+      border: 2px dashed rgba(79, 151, 255, 0.2);
+    }
+
+    .summary-card strong {
+      font-size: clamp(2rem, 3vw, 2.8rem);
+      margin: 0;
+      display: block;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(245, 249, 255, 0.9);
+      border: 1px solid rgba(17, 36, 63, 0.08);
+    }
+
+    .summary-row span {
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      font-weight: 700;
+    }
+
+    .footer-note {
+      text-align: center;
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.9);
+      border: 1px dashed rgba(79, 151, 255, 0.25);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .input-row {
+        grid-template-columns: 1fr;
+      }
+      .button-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .appliance-row {
+        grid-template-columns: 1fr;
+      }
+
+      .appliance-row input,
+      .appliance-row select {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div class="hero-top">
+        <div class="hero-title">
+          <h1>Power Bill Estimator</h1>
+          <p>Enter appliances, how many hours they run, and the app shows a rough monthly bill estimate for school students.</p>
+        </div>
+        <div class="badge"><span>⚡</span>Best for Class 9–12</div>
+      </div>
+
+      <div class="stats">
+        <article class="stat-card">
+          <strong id="dailyUsage">0 kWh</strong>
+          <span>Energy per day</span>
+        </article>
+        <article class="stat-card">
+          <strong id="monthlyUsage">0 kWh</strong>
+          <span>Energy per month</span>
+        </article>
+        <article class="stat-card">
+          <strong id="monthlyBill">$0.00</strong>
+          <span>Estimated bill</span>
+        </article>
+        <article class="stat-card">
+          <strong id="applianceCount">0</strong>
+          <span>Appliances tracked</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="layout">
+      <section class="panel">
+        <h2>Appliance list</h2>
+        <div class="form-grid" id="applianceRows"></div>
+        <div class="button-row">
+          <button class="primary-btn" id="addAppliance">Add appliance</button>
+          <button class="secondary-btn" id="loadSample">Sample data</button>
+        </div>
+        <p class="note">Use watts and hours per day to calculate daily kWh. The app estimates a monthly bill using the cost per kWh.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Bill summary</h2>
+        <div class="summary-card">
+          <div class="summary-row">
+            <span>Total daily energy</span>
+            <strong id="summaryDaily">0 kWh</strong>
+          </div>
+          <div class="summary-row">
+            <span>Total monthly energy</span>
+            <strong id="summaryMonthly">0 kWh</strong>
+          </div>
+          <div class="summary-row">
+            <span>Estimated monthly bill</span>
+            <strong id="summaryBill">$0.00</strong>
+          </div>
+          <div class="summary-row">
+            <span>Unit cost</span>
+            <strong id="summaryCost">$0.15/kWh</strong>
+          </div>
+        </div>
+        <div class="button-row">
+          <button class="primary-btn" id="calculateBtn">Estimate bill</button>
+          <button class="secondary-btn" id="resetBtn">Reset</button>
+        </div>
+      </section>
+    </section>
+
+    <p class="footer-note">No backend, no login, no database. Works offline once loaded in your browser.</p>
+  </main>
+
+  <template id="applianceTemplate">
+    <div class="appliance-row">
+      <label>
+        Appliance
+        <input type="text" class="nameInput" placeholder="Fan" />
+      </label>
+      <label>
+        Watts
+        <input type="number" class="wattInput" min="1" step="1" placeholder="100" />
+      </label>
+      <label>
+        Hours/day
+        <input type="number" class="hoursInput" min="0" step="0.1" placeholder="3" />
+      </label>
+      <label>
+        Days/month
+        <input type="number" class="daysInput" min="1" step="1" value="30" />
+      </label>
+      <button class="action-btn removeBtn" type="button" title="Remove appliance">✕</button>
+    </div>
+  </template>
+
+  <script>
+    const STORAGE_KEY = 'powerBillEstimator.appliances';
+    const DEFAULT_RATE = 0.15;
+    const applianceRows = document.getElementById('applianceRows');
+    const addAppliance = document.getElementById('addAppliance');
+    const loadSample = document.getElementById('loadSample');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const dailyUsage = document.getElementById('dailyUsage');
+    const monthlyUsage = document.getElementById('monthlyUsage');
+    const monthlyBill = document.getElementById('monthlyBill');
+    const applianceCount = document.getElementById('applianceCount');
+
+    const summaryDaily = document.getElementById('summaryDaily');
+    const summaryMonthly = document.getElementById('summaryMonthly');
+    const summaryBill = document.getElementById('summaryBill');
+    const summaryCost = document.getElementById('summaryCost');
+
+    const applianceTemplate = document.getElementById('applianceTemplate').content;
+
+    function createRow(data = {}) {
+      const row = applianceTemplate.cloneNode(true);
+      const wrapper = row.querySelector('.appliance-row');
+      const nameInput = wrapper.querySelector('.nameInput');
+      const wattInput = wrapper.querySelector('.wattInput');
+      const hoursInput = wrapper.querySelector('.hoursInput');
+      const daysInput = wrapper.querySelector('.daysInput');
+      const removeBtn = wrapper.querySelector('.removeBtn');
+
+      nameInput.value = data.name || '';
+      wattInput.value = data.watts || '';
+      hoursInput.value = data.hours || '';
+      daysInput.value = data.days || 30;
+
+      [nameInput, wattInput, hoursInput, daysInput].forEach(input => {
+        input.addEventListener('input', updateLiveSummary);
+      });
+
+      removeBtn.addEventListener('click', () => {
+        wrapper.remove();
+        updateLiveSummary();
+      });
+
+      applianceRows.appendChild(wrapper);
+      updateLiveSummary();
+    }
+
+    function getRows() {
+      return Array.from(applianceRows.querySelectorAll('.appliance-row')).map(wrapper => {
+        const name = wrapper.querySelector('.nameInput').value.trim();
+        const watts = Number(wrapper.querySelector('.wattInput').value) || 0;
+        const hours = Number(wrapper.querySelector('.hoursInput').value) || 0;
+        const days = Number(wrapper.querySelector('.daysInput').value) || 0;
+        return { name, watts, hours, days };
+      });
+    }
+
+    function updateLiveSummary() {
+      const rows = getRows();
+      const validRows = rows.filter(row => row.watts > 0 && row.hours > 0 && row.days > 0);
+      const dailyKwh = validRows.reduce((acc, row) => acc + (row.watts * row.hours) / 1000, 0);
+      const monthlyKwh = validRows.reduce((acc, row) => acc + (row.watts * row.hours * row.days) / 1000, 0);
+      const bill = monthlyKwh * DEFAULT_RATE;
+
+      dailyUsage.textContent = `${dailyKwh.toFixed(2)} kWh`;
+      monthlyUsage.textContent = `${monthlyKwh.toFixed(2)} kWh`;
+      monthlyBill.textContent = `$${bill.toFixed(2)}`;
+      applianceCount.textContent = rows.length;
+
+      summaryDaily.textContent = `${dailyKwh.toFixed(2)} kWh`;
+      summaryMonthly.textContent = `${monthlyKwh.toFixed(2)} kWh`;
+      summaryBill.textContent = `$${bill.toFixed(2)}`;
+      summaryCost.textContent = `$${DEFAULT_RATE.toFixed(2)}/kWh`;
+    }
+
+    function saveData() {
+      const rows = getRows();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+    }
+
+    function loadData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return false;
+      try {
+        const rows = JSON.parse(saved);
+        if (!Array.isArray(rows)) return false;
+        applianceRows.innerHTML = '';
+        rows.forEach(row => createRow(row));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function calculateBill() {
+      saveData();
+      updateLiveSummary();
+      alert('Power bill estimate updated!');
+    }
+
+    function resetAll() {
+      applianceRows.innerHTML = '';
+      createRow();
+      updateLiveSummary();
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    function loadSampleData() {
+      const sample = [
+        { name: 'Ceiling fan', watts: 60, hours: 8, days: 30 },
+        { name: 'Laptop', watts: 45, hours: 5, days: 25 },
+        { name: 'LED bulb', watts: 10, hours: 6, days: 30 },
+        { name: 'Refrigerator', watts: 150, hours: 24, days: 30 }
+      ];
+      applianceRows.innerHTML = '';
+      sample.forEach(row => createRow(row));
+      updateLiveSummary();
+    }
+
+    addAppliance.addEventListener('click', () => createRow());
+    calculateBtn.addEventListener('click', calculateBill);
+    resetBtn.addEventListener('click', resetAll);
+    loadSample.addEventListener('click', loadSampleData);
+
+    if (!loadData()) {
+      createRow();
+    }
+    updateLiveSummary();
+  </script>
+</body>
+</html>

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Water Saving Calculator</title>
+  <style>
+    :root {
+      --bg: #eef8ff;
+      --surface: #ffffff;
+      --text: #15324f;
+      --muted: #5d768f;
+      --blue: #4a90ff;
+      --teal: #38c7b6;
+      --yellow: #ffcd4b;
+      --pink: #ff7eb6;
+      --shadow: 0 20px 45px rgba(21, 50, 79, 0.12);
+      --radius: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      background: radial-gradient(circle at top left, rgba(79, 179, 255, 0.22), transparent 22%),
+                  radial-gradient(circle at bottom right, rgba(255, 206, 90, 0.14), transparent 18%),
+                  linear-gradient(180deg, #f8fbff 0%, #eef8ff 100%);
+      color: var(--text);
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+    }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero {
+      padding: 24px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.95);
+      border: 2px solid rgba(56, 199, 182, 0.14);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .hero-title h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.02;
+    }
+
+    .hero-title p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 44rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 20px;
+      background: #ffffff;
+      border: 2px solid rgba(56, 199, 182, 0.2);
+      font-weight: 800;
+      color: var(--text);
+      box-shadow: 0 12px 22px rgba(56, 199, 182, 0.12);
+    }
+
+    .badge span {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: rgba(255, 205, 75, 0.24);
+      color: #a56f0e;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      padding: 18px;
+      border-radius: 24px;
+      background: var(--surface);
+      border: 2px solid rgba(21, 50, 79, 0.08);
+      box-shadow: var(--shadow);
+    }
+
+    .card strong {
+      display: block;
+      font-size: clamp(1.7rem, 3vw, 2.4rem);
+      margin-bottom: 8px;
+      line-height: 1;
+    }
+
+    .card span {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 18px;
+    }
+
+    .panel {
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.96);
+      border: 2px solid rgba(21, 50, 79, 0.08);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: clamp(1.5rem, 3vw, 1.95rem);
+    }
+
+    .grid-form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .habit-row {
+      display: grid;
+      grid-template-columns: 1fr 130px;
+      gap: 14px;
+      align-items: center;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      font-weight: 800;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    input {
+      width: 100%;
+      min-height: 58px;
+      border-radius: 18px;
+      border: 2px solid rgba(21, 50, 79, 0.12);
+      background: #f7fbff;
+      padding: 14px 16px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(74, 144, 255, 0.15);
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .button-row button {
+      min-height: 62px;
+      border-radius: 18px;
+      font-weight: 900;
+      font-size: 1rem;
+      color: #fff;
+      transition: transform 0.18s ease;
+    }
+
+    .button-row button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+      box-shadow: 0 18px 32px rgba(58, 129, 255, 0.18);
+    }
+
+    .secondary-btn {
+      background: linear-gradient(135deg, var(--pink), var(--yellow));
+      box-shadow: 0 18px 32px rgba(255, 126, 182, 0.18);
+      color: var(--text);
+    }
+
+    .result-card {
+      display: grid;
+      gap: 12px;
+      padding: 18px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), #f0f9ff);
+      border: 2px dashed rgba(74, 144, 255, 0.25);
+    }
+
+    .result-card strong {
+      font-size: clamp(2rem, 3vw, 2.6rem);
+      margin: 0;
+    }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid rgba(21, 50, 79, 0.08);
+    }
+
+    .result-row span {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .tip-box {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(255, 236, 148, 0.18);
+      border: 2px solid rgba(255, 205, 75, 0.3);
+      color: #5f4f0a;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .habit-row {
+        grid-template-columns: 1fr;
+      }
+      .button-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div class="hero-top">
+        <div class="hero-title">
+          <h1>Water Saving Calculator</h1>
+          <p>Enter your daily habits and see the litres you save or waste while learning how to make your water use greener.</p>
+        </div>
+        <div class="badge"><span>💧</span>Best for Class 6–8 students</div>
+      </div>
+      <div class="stats" aria-label="Summary cards">
+        <article class="card">
+          <strong id="litresSaved">0</strong>
+          <span>Litres saved</span>
+        </article>
+        <article class="card">
+          <strong id="litresUsed">0</strong>
+          <span>Litres used</span>
+        </article>
+        <article class="card">
+          <strong id="litresWasted">0</strong>
+          <span>Litres wasted</span>
+        </article>
+        <article class="card">
+          <strong id="habitScore">0%</strong>
+          <span>Saving score</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <section class="panel" aria-label="Habit inputs">
+        <h2>Daily habits</h2>
+        <div class="grid-form">
+          <div class="habit-row">
+            <label>
+              Showers per day
+              <input id="showers" type="number" min="0" max="5" value="1" />
+            </label>
+            <label>
+              Minutes per shower
+              <input id="showerMinutes" type="number" min="1" max="20" value="6" />
+            </label>
+          </div>
+
+          <div class="habit-row">
+            <label>
+              Tooth brushing faucet minutes
+              <input id="brushMinutes" type="number" min="0" max="10" value="2" />
+            </label>
+            <label>
+              Toilet flushes per day
+              <input id="toiletFlushes" type="number" min="0" max="20" value="5" />
+            </label>
+          </div>
+
+          <div class="habit-row">
+            <label>
+              Laundry loads per week
+              <input id="laundryLoads" type="number" min="0" max="7" value="2" />
+            </label>
+            <label>
+              Dishes by hand per day
+              <input id="dishMinutes" type="number" min="0" max="20" value="7" />
+            </label>
+          </div>
+
+          <div class="habit-row">
+            <label>
+              Bottles refilled per day
+              <input id="bottleRefills" type="number" min="0" max="10" value="1" />
+            </label>
+            <label>
+              Garden watering minutes
+              <input id="gardenMinutes" type="number" min="0" max="30" value="5" />
+            </label>
+          </div>
+
+          <div class="button-row">
+            <button class="primary-btn" id="calculateBtn" type="button">Calculate savings</button>
+            <button class="secondary-btn" id="resetBtn" type="button">Reset values</button>
+          </div>
+        </div>
+        <p class="small-note">All values are stored in your browser and the calculator works offline once loaded.</p>
+      </section>
+
+      <section class="panel" aria-label="Results and tips">
+        <h2>Water results</h2>
+        <div class="result-card">
+          <div class="result-row">
+            <strong id="resultMessage">Keep going!</strong>
+            <span id="savingLabel">You are saving water</span>
+          </div>
+          <div class="result-row">
+            <span>Average daily savings</span>
+            <strong id="averageSavings">0 L</strong>
+          </div>
+          <div class="result-row">
+            <span>Potential waste if habits are higher</span>
+            <strong id="potentialWaste">0 L</strong>
+          </div>
+        </div>
+        <div class="tip-box" id="tipBox">
+          Use shorter showers, turn off the tap while brushing, and refill bottles to save litres every day.
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const storageKey = 'waterSaverCalculator.values';
+    const defaults = {
+      showers: 1,
+      showerMinutes: 6,
+      brushMinutes: 2,
+      toiletFlushes: 5,
+      laundryLoads: 2,
+      dishMinutes: 7,
+      bottleRefills: 1,
+      gardenMinutes: 5
+    };
+
+    const formFields = ['showers', 'showerMinutes', 'brushMinutes', 'toiletFlushes', 'laundryLoads', 'dishMinutes', 'bottleRefills', 'gardenMinutes'];
+    const elements = {};
+
+    formFields.forEach(name => {
+      elements[name] = document.getElementById(name);
+    });
+
+    const totalSavedEl = document.getElementById('litresSaved');
+    const totalUsedEl = document.getElementById('litresUsed');
+    const totalWasteEl = document.getElementById('litresWasted');
+    const scoreEl = document.getElementById('habitScore');
+    const resultMessage = document.getElementById('resultMessage');
+    const savingLabel = document.getElementById('savingLabel');
+    const averageSavings = document.getElementById('averageSavings');
+    const potentialWaste = document.getElementById('potentialWaste');
+
+    document.getElementById('calculateBtn').addEventListener('click', calculateWater);
+    document.getElementById('resetBtn').addEventListener('click', resetValues);
+    window.addEventListener('DOMContentLoaded', loadValues);
+
+    function loadValues() {
+      const saved = localStorage.getItem(storageKey);
+      const values = saved ? JSON.parse(saved) : defaults;
+      formFields.forEach(name => {
+        elements[name].value = values[name] ?? defaults[name];
+      });
+      calculateWater();
+    }
+
+    function saveValues(values) {
+      localStorage.setItem(storageKey, JSON.stringify(values));
+    }
+
+    function numberValue(name) {
+      return Math.max(0, Number(elements[name].value) || 0);
+    }
+
+    function calculateWater() {
+      const values = {};
+      formFields.forEach(name => values[name] = numberValue(name));
+      saveValues(values);
+
+      const showerUse = values.showers * values.showerMinutes * 9;
+      const showerSave = values.showers * Math.max(0, 10 - values.showerMinutes) * 9;
+      const brushingUse = values.brushMinutes * 6;
+      const brushSave = Math.max(0, 2 - values.brushMinutes) * 6;
+      const toiletUse = values.toiletFlushes * 9;
+      const toiletSave = Math.max(0, 5 - values.toiletFlushes) * 9;
+      const laundryUse = values.laundryLoads * 75;
+      const laundrySave = Math.max(0, 3 - values.laundryLoads) * 75;
+      const dishesUse = values.dishMinutes * 9;
+      const dishSave = Math.max(0, 5 - values.dishMinutes) * 9;
+      const bottleUse = values.bottleRefills * 0.5;
+      const bottleSave = Math.max(0, 3 - values.bottleRefills) * 0.5;
+      const gardenUse = values.gardenMinutes * 12;
+      const gardenSave = Math.max(0, 8 - values.gardenMinutes) * 12;
+
+      const used = showUse(showerUse + brushingUse + toiletUse + laundryUse + dishesUse + bottleUse + gardenUse);
+      const saved = showUse(showerSave + brushSave + toiletSave + laundrySave + dishSave + bottleSave + gardenSave);
+      const wasted = Math.max(0, used - saved);
+      const score = Math.round(Math.min(100, (saved / (used || 1)) * 100));
+      const average = Math.round((saved / 7) * 10) / 10;
+      const potential = Math.round((used - saved) * 10) / 10;
+
+      totalUsedEl.textContent = `${used} L`;
+      totalSavedEl.textContent = `${saved} L`;
+      totalWasteEl.textContent = `${wasted} L`;
+      scoreEl.textContent = `${score}%`;
+      averageSavings.textContent = `${average} L`;
+      potentialWaste.textContent = `${potential} L`;
+
+      if (score >= 80) {
+        resultMessage.textContent = 'Awesome! You are saving a lot.';
+        savingLabel.textContent = 'Keep up the good water habits.';
+      } else if (score >= 50) {
+        resultMessage.textContent = 'Nice work! You can save even more.';
+        savingLabel.textContent = 'Try shorter showers or fewer flushes.';
+      } else {
+        resultMessage.textContent = 'Great start! Let’s cut some waste.';
+        savingLabel.textContent = 'Small changes can save lots of water.';
+      }
+    }
+
+    function showUse(value) {
+      return Math.round(value * 10) / 10;
+    }
+
+    function resetValues() {
+      formFields.forEach(name => {
+        elements[name].value = defaults[name];
+      });
+      calculateWater();
+    }
+  </script>
+</body>
+</html>
